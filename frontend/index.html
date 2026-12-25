@@ -1,0 +1,978 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VitalOps — One Hospital. One Operational Picture.</title>
+<link rel="preconnect" href="https://fonts.gstatic.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBEEE3;--bg2:#F6DCC9;--card:rgba(255,255,255,.66);--line:rgba(200,150,115,.28);--ink:#2E2119;--mut:#947B67;--ac:#F0834E;--ac2:#FFB183;--ok:#2FA97A;--wr:#E8A13A;--cr:#E4574C;--inf:#5B8DEF;--sh:0 18px 40px -20px rgba(180,110,70,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 600px at 82% 8%,var(--ac2),transparent 60%),radial-gradient(700px 500px at 8% 92%,#FFD9BE,transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2));opacity:.85;z-index:-1}
+.mono{font-family:JetBrains Mono,monospace}
+.glass{background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh)}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.btn{background:linear-gradient(135deg,var(--ac),#FFA36B);color:#fff;padding:12px 22px;border-radius:99px;font-weight:700;letter-spacing:.3px;box-shadow:0 10px 24px -10px var(--ac);transition:.35s cubic-bezier(.2,.9,.3,1.4);position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 20px 34px -12px var(--ac)}
+.btn::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:.6s}
+.btn:hover::after{left:140%}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:99px;font-weight:600;transition:.3s}
+.ghost:hover{border-color:var(--ac);color:var(--ac);transform:translateY(-2px)}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lwrap{max-width:520px;width:100%;padding:44px;position:relative;overflow:hidden}
+h1.logo{font-size:clamp(34px,6vw,52px);font-weight:900;letter-spacing:-2px;line-height:.95}
+h1.logo span{background:linear-gradient(120deg,var(--ac),#FF6F91);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--mut);margin:14px 0 26px;line-height:1.7;font-size:14px}
+.orb{position:absolute;border-radius:50%;background:linear-gradient(140deg,#fff,var(--ac2));filter:blur(1px);opacity:.6;animation:fl 9s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+.rowsel{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.rsel{padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.4);text-align:center;font-size:12px;font-weight:700;transition:.3s}
+.rsel.on{background:linear-gradient(135deg,var(--ac),#FFA36B);color:#fff;border-color:transparent;transform:translateY(-3px)}
+.rsel:hover{transform:translateY(-3px)}
+.field{margin-bottom:14px}
+.field label{font-size:12px;color:var(--mut);font-weight:700;display:block;margin-bottom:6px;letter-spacing:.3px}
+input,select,textarea{font-family:inherit;padding:11px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.6);color:var(--ink);outline:none;transition:.3s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(240,131,78,.16)}
+.grid2f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.errbox{background:rgba(228,87,76,.12);color:var(--cr);padding:10px 14px;border-radius:12px;font-size:13px;margin-bottom:14px;display:none}
+.switchln{text-align:center;margin-top:16px;font-size:13px;color:var(--mut)}
+.switchln b{color:var(--ac);cursor:pointer}
+#app{display:none;grid-template-columns:250px 1fr;min-height:100vh}
+aside{padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:900;font-size:22px;letter-spacing:-1px;padding:8px 12px 18px}
+.brand em{color:var(--ac);font-style:normal}
+.nav{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:14px;font-size:14px;font-weight:600;color:var(--mut);transition:.3s;background:none;width:100%;text-align:left}
+.nav:hover{background:rgba(255,255,255,.55);color:var(--ink);transform:translateX(6px)}
+.nav.on{background:linear-gradient(135deg,var(--ac),#FFA36B);color:#fff;box-shadow:0 12px 24px -12px var(--ac)}
+main{padding:22px 28px 60px;overflow:auto}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;margin-bottom:22px;flex-wrap:wrap}
+.pill{padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.4px}
+.p-ok{background:rgba(47,169,122,.15);color:var(--ok)}.p-wr{background:rgba(232,161,58,.16);color:var(--wr)}.p-cr{background:rgba(228,87,76,.16);color:var(--cr)}.p-inf{background:rgba(91,141,239,.14);color:var(--inf)}
+h2.ttl{font-size:30px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{padding:20px;transition:.45s cubic-bezier(.2,.9,.3,1.4)}
+.card:hover{transform:translateY(-8px);box-shadow:0 30px 50px -24px rgba(180,110,70,.7);border-color:var(--ac)}
+.kpi b{font-size:34px;font-weight:900;letter-spacing:-1.5px;display:block}
+.kpi small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.bar{height:8px;border-radius:99px;background:rgba(160,120,95,.18);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .9s cubic-bezier(.3,1.3,.4,1)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line)}
+tbody tr{transition:.25s}tbody tr:hover{background:rgba(255,255,255,.6)}
+.tw{overflow-x:auto}
+.chat{height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:18px}
+.msg{max-width:78%;padding:13px 17px;border-radius:20px;font-size:14px;line-height:1.6;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),#FFA36B);color:#fff;border-bottom-right-radius:6px}
+.bot{align-self:flex-start;background:rgba(255,255,255,.8);border:1px solid var(--line);border-bottom-left-radius:6px}
+.typing{display:flex;gap:5px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25;transform:translateY(-4px)}}
+.tl{border-left:2px dashed var(--line);padding-left:22px;margin-left:8px}
+.tl div{position:relative;padding-bottom:20px}
+.tl div::before{content:"";position:absolute;left:-29px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px var(--bg)}
+.fade{animation:fi .5s ease}@keyframes fi{from{opacity:0;transform:translateY(12px)}}
+.toast{position:fixed;bottom:28px;right:28px;padding:16px 22px;border-radius:18px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;z-index:99;animation:pop .4s;max-width:340px}
+@media(max-width:900px){#app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto}.g4,.g3,.g2,.grid2f,.rowsel{grid-template-columns:1fr 1fr}main{padding:16px}}
+textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;resize:vertical}
+@media print{body *{visibility:hidden!important}.printable,.printable *{visibility:visible!important;color:#000!important;background:transparent!important;border-color:#999!important}.printable{position:absolute;left:0;top:0;width:100%;background:#fff!important}.noprint{display:none!important}}
+</style></head><body>
+
+<div id="login"><div class="lwrap glass">
+<div class="orb" style="width:100px;height:100px;top:-24px;left:20%"></div><div class="orb" style="width:150px;height:150px;bottom:-70px;right:6%;animation-delay:2s"></div>
+<div style="position:relative">
+<div style="display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:7px 18px;font-weight:900;font-size:13px;letter-spacing:1px;margin-bottom:22px">VITAL<span style="font-weight:300">OPS</span></div>
+<h1 class="logo">Vital<span>Ops</span></h1>
+<p class="tag">One hospital. One operational picture. Smarter decisions.</p>
+<div class="errbox" id="errbox"></div>
+<div id="authForm"></div>
+<div class="switchln" id="switchln"></div>
+</div></div></div>
+
+<div id="app"><aside class="glass" style="border-radius:0 26px 26px 0"><div class="brand">Vital<em>Ops</em></div><div id="nav"></div>
+<div style="margin-top:auto;padding:12px;color:var(--mut);font-size:12px" id="whoami"></div>
+<button class="ghost" onclick="logout()">↩ Log out</button></aside>
+<main><header class="top glass" id="top"></header><div id="view"></div></main></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ROLES=[["admin","Admin"],["doctor","Doctor"],["nurse","Nurse"],["staff","Staff"],["patient","Patient"]];
+let TOKEN=localStorage.getItem('vo_token')||null;
+let ME=JSON.parse(localStorage.getItem('vo_me')||'null');
+let MODE='login', SELROLE='patient';
+
+async function api(path,opts={}){
+  const headers={'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{}),...(opts.headers||{})};
+  const r=await fetch('/api'+path,{...opts,headers});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error||'Request failed');
+  return data;
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3200)}
+function showErr(m){const e=$('#errbox');e.textContent=m;e.style.display='block'}
+function clearErr(){$('#errbox').style.display='none'}
+
+function extraFields(role){
+  if(role==='patient') return `<div class="grid2f"><div class="field"><label>Age</label><input id="f_age" type="number" placeholder="34"></div><div class="field"><label>Gender</label><select id="f_gender"><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+  <div class="field"><label>Condition / reason for admission</label><input id="f_condition" placeholder="e.g. Cardiology, Pneumonia..."></div>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0 14px;font-size:12.5px;color:var(--mut)"><input type="checkbox" id="f_isolation" style="width:auto">I require isolation precautions (known infectious condition)</label>`;
+  if(role==='doctor') return `<div class="field"><label>Specialty</label><select id="f_specialty"><option>General Medicine</option><option>Cardiology</option><option>Pulmonology</option><option>General Surgery</option><option>Pediatrics</option><option>Emergency</option></select></div>`;
+  if(role==='nurse'||role==='staff') return `<div class="field"><label>Department</label><input id="f_dept" placeholder="e.g. ICU, Ward B, Sanitation"></div>`;
+  if(role==='admin') return `<div class="field"><label>Admin code</label><input id="f_admincode" type="password" placeholder="Provided by hospital IT"></div>`;
+  return '';
+}
+function renderAuth(){
+  clearErr();
+  const isReg=MODE==='register';
+  $('#authForm').innerHTML=`
+  <div class="rowsel">${ROLES.map(r=>`<div class="rsel ${r[0]==SELROLE?'on':''}" onclick="selRole('${r[0]}')">${r[1]}</div>`).join('')}</div>
+  ${isReg?`<div class="field"><label>Full name</label><input id="f_name" placeholder="Your name"></div>`:''}
+  <div class="field"><label>Email</label><input id="f_email" type="email" placeholder="you@hospital.com"></div>
+  <div class="field"><label>Password</label><input id="f_password" type="password" placeholder="••••••••"></div>
+  ${isReg?extraFields(SELROLE):''}
+  <button class="btn" style="width:100%;margin-top:6px" onclick="submitAuth()">${isReg?'Create account':'Log in'}</button>`;
+  $('#switchln').innerHTML=isReg?`Already have an account? <b onclick="toggleMode()">Log in</b>`:`New here? <b onclick="toggleMode()">Create an account</b>`;
+}
+function selRole(r){SELROLE=r;renderAuth()}
+function toggleMode(){MODE=MODE==='login'?'register':'login';renderAuth()}
+async function submitAuth(){
+  clearErr();
+  const email=$('#f_email').value.trim(), password=$('#f_password').value;
+  if(!email||!password) return showErr('Email and password are required');
+  try{
+    let data;
+    if(MODE==='register'){
+      const name=$('#f_name').value.trim();
+      if(!name) return showErr('Name is required');
+      const body={name,email,password,role:SELROLE};
+      if(SELROLE==='patient'){body.age=$('#f_age').value;body.gender=$('#f_gender').value;body.condition=$('#f_condition').value;body.isolationPrecaution=$('#f_isolation').checked}
+      if(SELROLE==='doctor'){body.specialty=$('#f_specialty').value}
+      if(SELROLE==='nurse'||SELROLE==='staff'){body.dept=$('#f_dept').value}
+      if(SELROLE==='admin'){body.adminCode=$('#f_admincode').value}
+      data=await api('/auth/register',{method:'POST',body:JSON.stringify(body)});
+      toast('Account created — welcome to VitalOps');
+    } else {
+      data=await api('/auth/login',{method:'POST',body:JSON.stringify({email,password})});
+    }
+    TOKEN=data.token;ME={user:data.user,profile:data.profile};
+    localStorage.setItem('vo_token',TOKEN);localStorage.setItem('vo_me',JSON.stringify(ME));
+    enterApp();
+  }catch(e){showErr(e.message)}
+}
+function logout(){TOKEN=null;ME=null;localStorage.removeItem('vo_token');localStorage.removeItem('vo_me');$('#app').style.display='none';$('#login').style.display='grid';MODE='login';renderAuth()}
+
+const NAV={
+ admin:[["ov","◉","Overview"],["pat","☰","Patients"],["or","⧗","OR Scheduling"],["res","▦","Staff & Resources"],["inv","◫","Inventory"],["clean","✧","Sanitation"],["areas","🚻","Washrooms & Tasks"],["maint","🔧","Maintenance"],["arpt","📄","Reports"],["amb","🚑","Ambulance"],["chain","⛓","Blockchain"],["sim","⚡","Simulation"],["rec","◆","Recommendations"],["aud","≡","Audit Log"]],
+ doctor:[["dsh","◉","Dashboard"],["dpat","☰","My Patients"],["dreq","🔔","Chat Requests"],["dapt","🗓","Appointments"],["or","⧗","OR Schedule"],["tasks","☑","Care Tasks"],["drpt","📄","Reports & Rx"],["ddiet","🥗","Diet Plans"]],
+ nurse:[["dsh","◉","Dashboard"],["tasks","☑","Care Tasks"],["meds","💊","Medication"],["calls","🔔","Call Bell"],["trans","🛏","Transport"],["equip","🩺","Equipment"],["clean","✧","Sanitation"],["areas","🚻","Washrooms & Tasks"],["handoff","📝","Shift Handoff"],["maint","🔧","Maintenance"]],
+ staff:[["clean","✧","Sanitation"],["areas","🚻","Washrooms & Tasks"],["amb","🚑","Ambulance"],["trans","🛏","Transport"],["equip","🩺","Equipment"],["inv","◫","Inventory"],["maint","🔧","Maintenance"]],
+ patient:[["pdash","◉","My Care"],["chat","✦","AI Assistant"],["appt","🗓","Book Appointment"],["ptl","⧖","Timeline"],["prpt","📄","Reports & Rx"],["pcall","🔔","Call Nurse"]]
+};
+let view=null;
+function go(v){view=v;render()}
+
+async function enterApp(){
+  $('#login').style.display='none';$('#app').style.display='grid';
+  view=NAV[ME.user.role][0][0];
+  $('#whoami').innerHTML=`<b style="color:var(--ink)">${ME.user.name}</b><br>${ME.user.role.toUpperCase()}`;
+  render();
+}
+function renderNav(){
+  $('#nav').innerHTML=NAV[ME.user.role].map(n=>`<button class="nav ${n[0]==view?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join('');
+}
+async function renderTop(){
+  const role=ME.user.role;
+  $('#top').innerHTML=`<div><b style="font-size:16px">Meridian General Hospital</b><div style="color:var(--mut);font-size:12px">VitalOps live command layer</div></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:relative">
+  <div style="position:relative"><input id="gsearch" placeholder="Search patients, rooms, items…" style="width:230px" oninput="doSearch(this.value)"><div id="sres" class="glass" style="display:none;position:absolute;top:46px;left:0;width:320px;max-height:320px;overflow-y:auto;z-index:50;padding:6px"></div></div>
+  ${role==='doctor'?`<div style="position:relative"><button class="ghost" style="position:relative;padding:10px 14px" onclick="toggleBell()">🔔<span id="bellcount" style="display:none;position:absolute;top:-6px;right:-6px;background:var(--cr);color:#fff;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:50%;place-items:center"></span></button><div id="bellpanel" class="glass" style="display:none;position:absolute;top:50px;right:0;width:300px;max-height:360px;overflow-y:auto;z-index:60;padding:4px"></div></div>`:''}
+  <span class="pill p-inf">${role.toUpperCase()}</span></div>`;
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#gsearch')&&!e.target.closest('#sres')){const d=$('#sres');if(d)d.style.display='none'}
+    if(!e.target.closest('#bellpanel')&&!e.target.closest("button[onclick='toggleBell()']")){const b=$('#bellpanel');if(b)b.style.display='none'}
+  },{once:true});
+  if(role==='doctor') refreshBellCount();
+}
+let SDEBOUNCE=null;
+function doSearch(q){
+  clearTimeout(SDEBOUNCE);
+  SDEBOUNCE=setTimeout(async()=>{
+    const box=$('#sres');if(!box)return;
+    if(!q.trim()){box.style.display='none';return}
+    try{
+      const res=await api('/search?q='+encodeURIComponent(q));
+      window._sres=res;
+      box.innerHTML=res.length?res.map((r,i)=>`<div onclick="pickSearch(${i})" style="padding:10px 12px;border-radius:12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px" onmouseover="this.style.background='rgba(255,255,255,.6)'" onmouseout="this.style.background='transparent'"><span><b style="font-size:13.5px">${r.label}</b><div style="color:var(--mut);font-size:11.5px">${r.sub}</div></span><span class="pill p-inf" style="font-size:10px">${r.tag}</span></div>`).join(''):`<div style="padding:14px;color:var(--mut);font-size:13px">No matches</div>`;
+      box.style.display='block';
+    }catch(e){}
+  },250);
+}
+function pickSearch(i){
+  const r=window._sres[i];$('#sres').style.display='none';$('#gsearch').value='';
+  if(r.type==='patient') go('pat'); else if(r.type==='inventory') go('inv'); else if(r.type==='room') go('clean'); else go(view);
+  toast('Found: '+r.label);
+}
+async function toggleBell(){
+  const p=$('#bellpanel');if(!p)return;
+  p.style.display=p.style.display==='block'?'none':'block';
+  if(p.style.display==='block'){
+    const reqs=await api('/requests');
+    p.innerHTML=reqs.length?reqs.map(r=>`<div style="padding:12px;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><b>${r.patientName}</b><span class="pill ${r.status==='PENDING'?'p-wr':r.status==='ACCEPTED'?'p-ok':'p-cr'}">${r.status}</span></div><div style="color:var(--mut);font-size:12px;margin:6px 0">${r.reason}</div>${r.status==='PENDING'?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="padding:6px 12px;font-size:12px" onclick="respondReq('${r.id}','ACCEPTED')">Accept</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="respondReq('${r.id}','REJECTED')">Reject</button></div>`:''}</div>`).join(''):`<div style="padding:16px;color:var(--mut);font-size:13px">No requests yet</div>`;
+  }
+}
+async function refreshBellCount(){
+  try{const reqs=await api('/requests');const n=reqs.filter(r=>r.status==='PENDING').length;const b=$('#bellcount');if(b){b.style.display=n?'grid':'none';b.textContent=n}}catch(e){}
+}
+async function respondReq(id,status){
+  await api('/requests/'+id,{method:'PATCH',body:JSON.stringify({status})});
+  toast(status==='ACCEPTED'?'Request accepted':'Request rejected');
+  toggleBell();toggleBell();refreshBellCount();
+  if(view==='dreq')render();
+}
+
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VT=(p,k,sfx='')=>p.vitals&&p.vitals[k]!=null?p.vitals[k]+sfx:'—';
+const VNOTE=p=>p.vitalsUpdatedAt?'Last updated by '+esc(p.vitalsUpdatedBy)+' · '+new Date(p.vitalsUpdatedAt).toLocaleString():'Awaiting first nurse check';
+const rxTable=items=>`<div class="tw"><table><tr><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Duration</th></tr>${items.map(i=>`<tr><td><b>${esc(i.drug)}</b></td><td>${esc(i.dose)}</td><td>${esc(i.frequency)}</td><td>${esc(i.duration)||'—'}</td></tr>`).join('')}</table></div>`;
+const rxCard=x=>`<div style="border-top:1px solid var(--line);padding:12px 0;margin-top:10px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>Prescribed by Dr. ${esc(x.doctorName)}</b><span style="color:var(--mut);font-size:12px">${new Date(x.createdAt).toLocaleDateString()}</span></div>${rxTable(x.items)}${x.note?`<div style="color:var(--mut);font-size:12.5px;margin-top:6px">Instructions: ${esc(x.note)}</div>`:''}</div>`;
+const reportCard=r=>`<div class="glass card" id="rpt_${esc(r.id)}" style="margin-bottom:16px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px"><div><div style="font-size:11px;letter-spacing:.14em;color:var(--mut)">VITALOPS HOSPITAL · MEDICAL REPORT</div><h3 style="margin-top:4px">${esc(r.number)}</h3></div><div style="text-align:right"><span class="pill p-ok">APPROVED</span><div style="color:var(--mut);font-size:12px;margin-top:4px">${new Date(r.approvedAt).toLocaleString()}</div></div></div>
+<div class="grid g2" style="margin-top:14px;font-size:13px"><div><span style="color:var(--mut)">Patient</span><br><b>${esc(r.patientName)}</b> · ${esc(r.patientAge)}y · ${esc(r.patientGender)}</div><div><span style="color:var(--mut)">Doctor</span><br><b>Dr. ${esc(r.doctorName)}</b>${r.doctorSpecialty?' · '+esc(r.doctorSpecialty):''}</div></div>
+<div style="margin-top:14px;font-size:13px"><span style="color:var(--mut)">Diagnosis</span><br><b>${esc(r.diagnosis)}</b></div>
+<div style="margin-top:14px;white-space:pre-wrap;font-size:13.5px;line-height:1.6">${esc(r.summary)}</div>
+${r.vitals?`<div style="margin-top:14px;font-size:13px"><span style="color:var(--mut)">Vitals (recorded by ${esc(r.vitals.recordedBy)})</span><br>HR ${esc(r.vitals.hr)} bpm · SpO₂ ${esc(r.vitals.spo2)}% · BP ${esc(r.vitals.bp)} · RR ${esc(r.vitals.rr)}</div>`:''}
+${r.prescriptions&&r.prescriptions.length?`<div style="margin-top:14px"><span style="color:var(--mut);font-size:13px">Prescription at time of approval</span>${r.prescriptions.map(x=>rxTable(x.items)+(x.note?`<div style="color:var(--mut);font-size:12.5px">Instructions: ${esc(x.note)}</div>`:'')).join('')}</div>`:''}
+${r.doctorNotes?`<div style="margin-top:14px;font-size:13px"><span style="color:var(--mut)">Doctor's notes</span><br>${esc(r.doctorNotes)}</div>`:''}
+<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)">Reviewed and approved by Dr. ${esc(r.approvedBy)}. Draft source: ${esc(r.generatedBy)}.</div>
+<button class="ghost noprint" style="margin-top:12px" onclick="printReport('${esc(r.id)}')">🖨 Print / Save as PDF</button></div>`;
+const pl=st=>`<span class="pill ${rk(st)}">${esc(String(st).replace(/_/g,' '))}</span>`;
+const spark=(vals,color)=>{if(!vals||vals.length<2)return'';const w=140,h=34,mn=Math.min(...vals),mx=Math.max(...vals),r=(mx-mn)||1;const pts=vals.map((v,i)=>((i/(vals.length-1))*w).toFixed(1)+','+(h-3-((v-mn)/r)*(h-6)).toFixed(1)).join(' ');return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/></svg>`};
+const medTimes=f=>{f=(f||'').toLowerCase();if(/(thrice|three|\b3\b|tid)/.test(f))return['08:00','14:00','20:00'];if(/(four|\b4\b|qid)/.test(f))return['06:00','12:00','18:00','22:00'];if(/(twice|two|\b2\b|bd|bid)/.test(f))return['08:00','20:00'];if(/(night|bed)/.test(f))return['21:00'];return['08:00']};
+const H=(t,s)=>`<h2 class="ttl">${t}</h2><div class="sub">${s}</div>`;
+const KPI=(l,v,e="")=>`<div class="glass card kpi"><small>${l}</small><b>${v}</b><div style="color:var(--mut);font-size:12px">${e}</div></div>`;
+const PB=(l,v)=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>${l}</span><span class="mono">${v}%</span></div><div class="bar"><i style="width:${v}%;${v>85?'background:linear-gradient(90deg,#FF9A6C,var(--cr))':''}"></i></div></div>`;
+function rk(r){return r=='CRITICAL'||r=='STOCKOUT'||r=='OVERDUE'||r=='EMERGENCY'||r=='MISSED'||r=='MAINTENANCE'||r=='CANCELLED'?'p-cr':r=='HIGH'||r=='WARNING'||r=='WATCH'||r=='ACTIVE'||r=='OCCUPIED'||r=='DUE'||r=='ASSIGNED'||r=='IN_PROGRESS'||r=='IN_USE'||r=='DISPATCHED'||r=='ON_SCENE'||r=='TRANSPORTING'||r=='URGENT'||r=='ACKNOWLEDGED'||r=='HELD'?'p-wr':r=='MEDIUM'||r=='UNASSESSED'||r=='PENDING'||r=='QC_REVIEW'||r=='OPEN'||r=='REQUESTED'||r=='NEEDS_CLEANING'?'p-inf':'p-ok'}
+
+async function render(){
+  renderNav();await renderTop();
+  const el=$('#view');el.innerHTML='<div class="sub">Loading…</div>';
+  try{
+    el.innerHTML=await VIEWS[view]();
+    el.className='fade';
+  }catch(e){el.innerHTML=`<div class="glass card" style="color:var(--cr)">Error: ${e.message}</div>`}
+}
+
+const VIEWS={
+ov: async()=>{
+  const [report, rooms, inv] = await Promise.all([api('/simulation/report'), api('/rooms'), api('/inventory')]);
+  const stockRisk=inv.filter(i=>i.risk==='STOCKOUT').length;
+  const st=report.hospitalState.icuPressure>90?['p-cr','CRITICAL']:report.hospitalState.icuPressure>78?['p-wr','ELEVATED']:['p-ok','NORMAL'];
+  return H('Hospital Command Center','Live operational picture — built entirely from real registered data')+
+  `<div class="grid g4">${KPI('Beds Available',report.bedsAvailable,'of '+report.bedsTotal+' total')}${KPI('Active Patients',report.totalPatients,report.riskCounts.CRITICAL+' critical')}${KPI('Doctors on roster',report.totalDoctors,report.totalStaff+' support staff')}${KPI('Rooms in Sanitation',report.roomsInSanitation,'auto-cycling')}</div>
+  <div class="grid g2" style="margin-top:16px"><div class="glass card"><small class="mono" style="color:var(--mut)">SITUATION AWARENESS</small><h3 style="margin:6px 0 16px">Pressure Index <span class="pill ${st[0]}" style="margin-left:8px">${st[1]}</span></h3>
+  ${PB('ICU Pressure',report.hospitalState.icuPressure)}${PB('Staff Pressure',report.hospitalState.staffPressure)}${PB('OR Pressure',report.hospitalState.orPressure)}${PB('Inventory Pressure',report.hospitalState.invPressure)}</div>
+  <div class="glass card"><small class="mono" style="color:var(--mut)">RISK DISTRIBUTION</small><div style="margin-top:14px">${Object.entries(report.riskCounts).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span class="pill ${rk(k)}">${k}</span><b>${v} patient${v==1?'':'s'}</b></div>`).join('')}</div>
+  <div style="margin-top:14px;color:var(--mut);font-size:13px">Stockout risk items: <b style="color:var(--cr)">${stockRisk}</b> · Report generated ${report.generatedAt}</div></div></div>`;
+},
+
+pat: async()=>{
+  const patients=await api('/patients');
+  const addBtn=ME.user.role==='admin'?`<button class="btn" onclick="toggleAddPatient()">+ Add Patient</button>`:'';
+  return H('Patients','All active, registered patients — auto-assigned doctor & bed on sign-up')+
+  `<div style="margin-bottom:14px">${addBtn}</div><div id="addPatientPanel"></div>
+  <div class="glass card tw"><table><tr><th>ID</th><th>Patient</th><th>Age</th><th>Condition</th><th>Doctor</th><th>Bed</th><th>HR</th><th>SpO₂</th><th>Risk</th><th>Isolation</th><th></th></tr>
+  ${patients.length?patients.map(p=>`<tr><td class="mono">${p.id}</td><td><b>${p.name}</b></td><td>${p.age}</td><td>${p.condition}</td><td>${p.doctorName}</td><td class="mono">${p.bedId||'—'}</td><td class="mono">${VT(p,'hr')}</td><td class="mono">${VT(p,'spo2','%')}</td><td><span class="pill ${rk(p.riskLevel)}">${p.riskLevel}</span></td><td>${p.isolationPrecaution?'<span class="pill p-cr">ISOLATION</span>':'<span style="color:var(--mut);font-size:12px">—</span>'}</td><td style="display:flex;gap:6px;flex-wrap:wrap">${ME.user.role!=='nurse'?`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="doDischarge('${p.id}')">Discharge</button>`:`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="openVitals('${p.id}')">Update vitals</button>`}${['doctor','nurse','admin'].includes(ME.user.role)?`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="toggleIsolation('${p.id}',${!!p.isolationPrecaution})">${p.isolationPrecaution?'Clear isolation':'Flag isolation'}</button>`:''}</td></tr>`).join(''):`<tr><td colspan="11" style="color:var(--mut)">No patients registered yet.</td></tr>`}</table></div>
+  <div id="vitalsPanel"></div>`;
+},
+
+res: async()=>{
+  const [doctors,staff,bedsData]=await Promise.all([api('/doctors'),api('/staff'),api('/beds')]);
+  return H('Staff & Resources','Everyone currently registered in VitalOps, plus bed capacity')+
+  `<div class="grid g2"><div class="glass card"><h3>Doctors (${doctors.length})</h3>${doctors.length?doctors.map(d=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${d.name}</b><div style="color:var(--mut);font-size:12px">${d.specialty}</div></span><span class="pill p-inf">${d.patientIds.length} patients</span></div>`).join(''):`<div style="color:var(--mut)">No doctors registered yet.</div>`}</div>
+  <div class="glass card"><h3>Nurses & Staff (${staff.length})</h3>${staff.length?staff.map(s=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${s.name}</b><div style="color:var(--mut);font-size:12px">${s.dept}</div></span><span class="pill p-inf">${s.role}</span></div>`).join(''):`<div style="color:var(--mut)">No staff registered yet.</div>`}</div></div>
+
+  <div class="glass card" style="margin-top:16px"><h3>Bed Capacity — Add / Remove</h3><p style="color:var(--mut);font-size:13px;margin:8px 0 4px">Increase or reduce bed count per ward. A bed can only be removed while it's free (not occupied or mid-sanitation).</p>
+  <div class="grid g3" style="margin-top:12px">${bedsData.summary.map(w=>`<div class="glass card" style="padding:14px"><b>${w.ward}</b><div style="color:var(--mut);font-size:12px;margin:6px 0">${w.available} available of ${w.total}</div></div>`).join('')}</div>
+  <div class="grid g3" style="margin-top:16px"><input id="bed_ward" placeholder="Ward name (e.g. ICU)"><input id="bed_count" type="number" min="1" placeholder="Beds to add" value="1"><button class="btn" onclick="addBeds()">+ Add beds</button></div>
+  <div class="tw" style="margin-top:16px"><table><tr><th>Bed ID</th><th>Ward</th><th>Status</th><th></th></tr>
+  ${bedsData.beds.map(b=>`<tr><td class="mono">${b.id}</td><td>${b.ward}</td><td><span class="pill ${rk(b.status==='available'?'OK':b.status==='occupied'?'OCCUPIED':'PENDING')}">${b.status}</span></td><td>${b.status==='available'?`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="removeBed('${b.id}')">Remove</button>`:''}</td></tr>`).join('')}</table></div></div>`;
+},
+
+inv: async()=>{
+  const inv=await api('/inventory');
+  return H('Inventory Intelligence','Live consumption forecasting')+
+  `<div style="margin-bottom:14px"><button class="btn" onclick="toggleAddInventory()">+ Add item</button></div><div id="addInvPanel"></div>
+  <div class="glass card tw"><table><tr><th>Item</th><th>Stock</th><th>Daily use</th><th>Forecast</th><th>Lead time</th><th>Criticality</th><th>Risk</th><th></th></tr>
+  ${inv.map(i=>`<tr><td><b>${i.name}</b></td><td class="mono">${i.stock}</td><td class="mono">${i.dailyUsage}</td><td class="mono">${i.forecastDays} d</td><td class="mono">${i.leadTimeDays} d</td><td>${i.criticality}</td><td><span class="pill ${rk(i.risk)}">${i.risk}</span></td><td><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="removeInventoryItem('${i.id}','${String(i.name).replace(/'/g,"\\'")}')">Remove</button></td></tr>`).join('')}</table></div>`;
+},
+
+ddiet: async()=>{
+  const [pts,diets]=await Promise.all([api('/reports/patients'),api('/diets')]);
+  const opts=pts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.condition)}${p.discharged?' (discharged)':''}</option>`).join('')||'<option value="">No patients assigned</option>';
+  const drafts=diets.filter(d=>d.status==='DRAFT'), approved=diets.filter(d=>d.status==='APPROVED');
+  return H('Diet Plans','AI suggests a meal plan from age, condition and vitals — you edit and approve it before the patient sees it')+
+  `<div class="glass card"><h3>Generate a diet plan draft</h3><div class="grid g2" style="margin-top:12px"><select id="dt_patient">${opts}</select><button class="btn" onclick="genDiet()">✦ Generate draft</button></div><div style="color:var(--mut);font-size:12px;margin-top:10px">No names or IDs are sent to the AI — only age, gender, condition and vitals.</div></div>
+  <div class="glass card" style="margin-top:16px"><h3>Drafts awaiting approval (${drafts.length})</h3>${drafts.length?drafts.map(d=>`<div style="border-top:1px solid var(--line);padding:14px 0;margin-top:10px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(d.patientName)}</b><span class="pill p-inf">DRAFT · ${esc(d.generatedBy)}</span></div><textarea id="dt_plan_${esc(d.id)}" rows="8" style="margin-top:8px">${esc(d.plan)}</textarea><input id="dt_avoid_${esc(d.id)}" value="${esc(d.restrictions)}" style="margin-top:8px" placeholder="Foods to avoid"><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="saveDiet('${esc(d.id)}')">Save edits</button><button class="btn" onclick="approveDiet('${esc(d.id)}')">✔ Approve & publish to patient</button><button class="ghost" onclick="rejectDiet('${esc(d.id)}')">Reject</button></div></div>`).join(''):'<div style="color:var(--mut);margin-top:8px">No drafts.</div>'}</div>
+  <div class="glass card" style="margin-top:16px"><h3>Approved plans (${approved.length})</h3>${approved.map(d=>`<div style="border-top:1px solid var(--line);padding:12px 0;margin-top:10px"><b>${esc(d.patientName)}</b><div style="white-space:pre-wrap;font-size:13px;margin-top:6px">${esc(d.plan)}</div>${d.restrictions?`<div style="font-size:12.5px;color:var(--mut);margin-top:6px">Avoid: ${esc(d.restrictions)}</div>`:''}</div>`).join('')||'<div style="color:var(--mut);margin-top:8px">None yet.</div>'}</div>`;
+},
+
+chain: async()=>{
+  const [st,v,recent]=await Promise.all([api('/chain/status'),api('/chain/verify'),api('/chain/recent')]);
+  const short=h=>h?h.slice(0,10)+'…'+h.slice(-6):'—';
+  return H('Blockchain & Integrity','Every action is sealed in a tamper-evident chain. Its fingerprint can be anchored on a public blockchain.')+
+  `<div class="glass card" style="border-color:${v.ok?'#2ecc71':'#ff4d6d'}"><h3>${v.ok?'✅ Integrity verified':'🚨 TAMPERING DETECTED'}</h3><p style="margin-top:8px;color:var(--mut)">${v.ok?'All '+v.chain.length+' sealed entries link correctly, and '+v.reports.checked+' approved report(s) match their sealed fingerprints.':esc(v.reason)}</p><button class="ghost" style="margin-top:10px" onclick="render()">↻ Verify again</button></div>
+  <div class="grid g4" style="margin-top:16px">${KPI('Sealed entries',st.length)}${KPI('Latest fingerprint',short(st.lastHash))}${KPI('Public anchors',st.anchors.length)}${KPI('On-chain',st.configured?'Connected':'Not configured')}</div>
+  <div class="glass card" style="margin-top:16px"><h3>Public blockchain anchor</h3><p style="color:var(--mut);margin:8px 0;font-size:13px">${esc(st.network)}${st.contract?' · contract '+esc(st.contract):''}. Only a 64-character fingerprint is published — never patient data.</p><button class="btn" onclick="anchorNow()" ${st.configured?'':'disabled style="opacity:.5"'}>⛓ Anchor latest fingerprint now</button>${st.configured?'':'<div style="color:var(--mut);font-size:12px;margin-top:8px">Set RPC_URL, PRIVATE_KEY and CONTRACT_ADDRESS on the server to enable this (see SETUP.md).</div>'}${st.anchors.length?`<div class="tw" style="margin-top:12px"><table><tr><th>Entry</th><th>Fingerprint</th><th>When</th><th>Transaction</th></tr>${st.anchors.slice(0,8).map(a=>`<tr><td class="mono">#${a.index}</td><td class="mono">${short(a.hash)}</td><td style="font-size:12px">${new Date(a.at).toLocaleString()}</td><td><a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:#6cf">View on explorer ↗</a></td></tr>`).join('')}</table></div>`:''}</div>
+  <div class="glass card tw" style="margin-top:16px"><h3 style="margin-bottom:10px">Latest sealed entries</h3><table><tr><th>#</th><th>Action</th><th>Fingerprint</th><th>Links to</th></tr>${recent.map(e=>`<tr><td class="mono">${e.index}</td><td style="font-size:12.5px">${esc(e.message)}</td><td class="mono">${short(e.hash)}</td><td class="mono">${short(e.prev)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mut)">No entries yet.</td></tr>'}</table></div>`;
+},
+
+areas: async()=>{
+  const role=ME.user.role, isStaff=role==='staff', isAdmin=role==='admin', canReq=['admin','nurse','doctor'].includes(role);
+  const [areas,tasks,crew]=await Promise.all([api('/sanitation/areas'),api('/sanitation/tasks'),isAdmin?api('/sanitation/crew'):Promise.resolve([])]);
+  const stPill=x=>`<span class="pill ${x==='OVERDUE'?'p-cr':x==='DUE'?'p-wr':'p-ok'}">${x}</span>`;
+  const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':(Math.round(m/6)/10)+' h ago'};
+  const open=tasks.filter(t=>['OPEN','ASSIGNED'].includes(t.status));
+  const doneT=tasks.filter(t=>t.status==='DONE').slice(0,6);
+  const crewOpts=crew.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const taskRow=t=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(t.target)}</b><span>${pl(t.priority)} ${pl(t.status)}</span></div><div style="color:var(--mut);font-size:12px;margin:4px 0">${t.note?esc(t.note)+' · ':''}requested by ${esc(t.createdBy)}${t.assignedTo?' · assigned to '+esc(t.assignedTo):''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${isStaff&&t.status==='OPEN'?`<button class="btn" style="padding:6px 12px;font-size:12px" onclick="ctAct('${esc(t.id)}','claim')">Take task</button>`:''}${isStaff&&t.status==='ASSIGNED'&&t.assignedToId===ME.user.profileId?`<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="ctDone('${esc(t.id)}')">Mark done</button>`:''}${isAdmin?`<select id="ra_${esc(t.id)}" style="width:auto"><option value="">Assign to…</option>${crewOpts}</select><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="ctReassign('${esc(t.id)}')">Assign</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="ctCancel('${esc(t.id)}')">Cancel</button>`:''}</div></div>`;
+  return H('Washrooms & Cleaning Tasks',isStaff?'Keep washrooms and shared areas on schedule, and pick up cleaning tasks':'Cleaning schedule for washrooms and shared areas, plus special requests')+
+  `<div class="glass card tw"><h3 style="margin-bottom:10px">Washrooms & shared areas</h3><table><tr><th>Area</th><th>Ward</th><th>Status</th><th>Last cleaned</th><th>Every</th><th></th></tr>${areas.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.ward)}</td><td>${stPill(a.state)}</td><td style="font-size:12px;color:var(--mut)">${ago(a.lastCleanedAt)} · ${esc(a.lastCleanedBy)}</td><td class="mono">${a.intervalHours} h</td><td style="display:flex;gap:6px;flex-wrap:wrap">${isStaff?`<button class="${a.state==='CLEAN'?'ghost':'btn'}" style="padding:6px 12px;font-size:12px" onclick="openAreaClean('${esc(a.id)}')">Log cleaning</button>`:''}${isAdmin?`<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="setAreaInterval('${esc(a.id)}',${a.intervalHours})">Set interval</button>`:''}${role==='nurse'?`<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="requestAreaClean('${esc(a.name)}')">Request cleaning</button>`:''}</td></tr>`).join('')}</table></div><div id="areaPanel"></div>`+
+  (canReq?`<div class="glass card" style="margin-top:16px"><h3>Request a cleaning task</h3><div class="grid g3" style="margin-top:12px"><input id="cl_target" placeholder="Where? e.g. ICU-02 spill"><input id="cl_note" placeholder="Details (optional)"><select id="cl_pr"><option value="ROUTINE">Routine</option><option value="URGENT">Urgent</option></select></div>${isAdmin?`<select id="cl_assign" style="margin-top:8px"><option value="">Leave open for any staff member</option>${crewOpts}</select>`:''}<button class="btn" style="margin-top:12px" onclick="createCleanTask()">+ Create task</button></div>`:'')+
+  `<div class="glass card" style="margin-top:16px"><h3>Open tasks (${open.length})</h3>${open.length?open.map(taskRow).join(''):'<div style="color:var(--mut);margin-top:8px">No open tasks.</div>'}</div><div class="glass card" style="margin-top:16px"><h3>Recently completed</h3>${doneT.map(t=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px"><b>${esc(t.target)}</b> · ${esc(t.assignedTo)}${t.completionNote?' — '+esc(t.completionNote):''}</div>`).join('')||'<div style="color:var(--mut);margin-top:8px">None yet.</div>'}</div>`;
+},
+
+meds: async()=>{
+  const [rxs,logs]=await Promise.all([api('/prescriptions'),api('/nursing/meds')]);
+  const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+  const lastFor=(pid,drug)=>logs.find(l=>l.patientId===pid&&l.drug===drug);
+  return H('Medication Round','Give what the doctor prescribed — every dose is logged. Missed or held doses need a reason.')+
+  (rxs.length?rxs.map(x=>`<div class="glass card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(x.patientName)}</b><span style="color:var(--mut);font-size:12px">Dr. ${esc(x.doctorName)}${x.note?' · '+esc(x.note):''}</span></div>${x.items.map(i=>{const l=lastFor(x.patientId,i.drug);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><span><b>${esc(i.drug)}</b> · ${esc(i.dose)} · ${esc(i.frequency)}<div style="color:var(--mut);font-size:12px">${l?'Last: '+pl(l.status)+' '+ago(l.at)+' by '+esc(l.by):'Not given yet'}</div></span><span style="display:flex;gap:6px"><button class="btn" style="padding:6px 12px;font-size:12px" onclick="giveMed('${esc(x.id)}','${encodeURIComponent(i.drug)}','GIVEN')">Given</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="giveMed('${esc(x.id)}','${encodeURIComponent(i.drug)}','HELD')">Hold</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="giveMed('${esc(x.id)}','${encodeURIComponent(i.drug)}','MISSED')">Missed</button></span></div>`}).join('')}</div>`).join(''):'<div class="glass card" style="color:var(--mut)">No active prescriptions yet. They appear here once a doctor issues them.</div>')+
+  `<div class="glass card tw" style="margin-top:16px"><h3 style="margin-bottom:10px">Recent administration log</h3><table><tr><th>When</th><th>Patient</th><th>Medicine</th><th>Status</th><th>By</th><th>Note</th></tr>${logs.slice(0,15).map(l=>`<tr><td style="font-size:12px">${new Date(l.at).toLocaleString()}</td><td>${esc(l.patientName)}</td><td>${esc(l.drug)} ${esc(l.dose)}</td><td>${pl(l.status)}</td><td>${esc(l.by)}</td><td>${esc(l.note)||'—'}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--mut)">Nothing logged yet.</td></tr>'}</table></div>`;
+},
+
+calls: async()=>{
+  const list=await api('/nursing/calls');
+  const open=list.filter(c=>c.status!=='RESOLVED');
+  const mins=t=>Math.max(0,Math.round((Date.now()-t)/60000));
+  return H('Call Bell','Patient requests — acknowledge quickly, resolve when done')+
+  `<div style="margin-bottom:12px"><button class="ghost" onclick="render()">↻ Refresh</button></div><div class="grid g2"><div class="glass card"><h3>Open (${open.length})</h3>${open.length?open.map(c=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${esc(c.patientName)} · ${esc(c.bedId||'—')}</b>${pl(c.status)}</div><div style="color:var(--mut);font-size:12.5px;margin:4px 0">${esc(c.reason.replace(/_/g,' '))}${c.message?' — '+esc(c.message):''} · waiting ${mins(c.createdAt)} min${c.ackBy?' · '+esc(c.ackBy)+' responding':''}</div><div style="display:flex;gap:6px">${c.status==='OPEN'?`<button class="btn" style="padding:6px 12px;font-size:12px" onclick="callAct('${esc(c.id)}','ACKNOWLEDGED')">Acknowledge</button>`:''}<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="callAct('${esc(c.id)}','RESOLVED')">Resolve</button></div></div>`).join(''):'<div style="color:var(--mut);margin-top:8px">No open calls.</div>'}</div>
+  <div class="glass card"><h3>Recently resolved</h3>${list.filter(c=>c.status==='RESOLVED').slice(0,8).map(c=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px"><b>${esc(c.patientName)}</b> · ${esc(c.reason.replace(/_/g,' '))}<div style="color:var(--mut);font-size:12px">Answered in ${c.ackAt?Math.max(0,Math.round((c.ackAt-c.createdAt)/60000)):'—'} min by ${esc(c.ackBy||'—')}</div></div>`).join('')||'<div style="color:var(--mut);margin-top:8px">None yet.</div>'}</div></div>`;
+},
+
+pcall: async()=>{
+  const list=await api('/nursing/calls');
+  const open=list.find(c=>c.status!=='RESOLVED');
+  const btn=(r,l,ic)=>`<button class="ghost" style="padding:16px;font-size:14px" onclick="ringBell('${r}')">${ic}<br>${l}</button>`;
+  return H('Call Nurse','Need something? A nurse is notified right away')+
+  (open?`<div class="glass card"><h3>Your request is ${open.status==='OPEN'?'waiting':'being answered'}</h3><p style="color:var(--mut);margin-top:8px">${esc(open.reason.replace(/_/g,' '))} · sent ${Math.max(0,Math.round((Date.now()-open.createdAt)/60000))} min ago${open.ackBy?' · '+esc(open.ackBy)+' is on the way':''}</p><button class="ghost" style="margin-top:10px" onclick="render()">↻ Refresh status</button></div>`:
+  `<div class="glass card"><div class="grid g4">${btn('NEED_HELP','I need help','🆘')}${btn('PAIN','I am in pain','😣')}${btn('WASHROOM','Washroom help','🚻')}${btn('MEDICATION','Medication question','💊')}</div><input id="call_msg" placeholder="Add a short note (optional)" style="margin-top:12px"></div>`)+
+  `<div class="glass card" style="margin-top:16px"><h3>Previous requests</h3>${list.filter(c=>c.status==='RESOLVED').slice(0,6).map(c=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px">${esc(c.reason.replace(/_/g,' '))} · ${new Date(c.createdAt).toLocaleString()}</div>`).join('')||'<div style="color:var(--mut);margin-top:8px">None yet.</div>'}</div>`;
+},
+
+amb: async()=>{
+  const [fleet,trips]=await Promise.all([api('/ops/ambulance/fleet'),api('/ops/ambulance/trips')]);
+  const isStaff=ME.user.role==='staff', isAdmin=ME.user.role==='admin';
+  const active=trips.filter(t=>!['COMPLETED','CANCELLED'].includes(t.status));
+  const done=trips.filter(t=>['COMPLETED','CANCELLED'].includes(t.status)).slice(0,8);
+  const nextLbl={DISPATCHED:'Mark on scene',ON_SCENE:'Start transport',TRANSPORTING:'Complete trip'};
+  return H('Ambulance Services',isStaff?'Book, dispatch and track ambulances':'Live fleet and trip status (simulated)')+
+  `<div class="grid g4">${fleet.map(a=>`<div class="glass card"><div style="display:flex;justify-content:space-between"><b class="mono">${esc(a.id)}</b>${pl(a.status)}</div><div style="color:var(--mut);font-size:12px;margin-top:6px">${esc(a.type)} · ${esc(a.plate)}</div>${(isStaff||isAdmin)&&['AVAILABLE','MAINTENANCE'].includes(a.status)?`<button class="ghost" style="width:100%;margin-top:10px;font-size:12px" onclick="ambMaint('${esc(a.id)}')">${a.status==='AVAILABLE'?'Mark under maintenance':'Return to service'}</button>`:''}</div>`).join('')}</div>`+
+  (isStaff?`<div class="glass card" style="margin-top:16px"><h3>Book an ambulance</h3><div class="grid g4" style="margin-top:12px"><input id="am_patient" placeholder="Patient name"><input id="am_pick" placeholder="Pickup location"><input id="am_dest" placeholder="Destination"><select id="am_pr"><option value="ROUTINE">Routine</option><option value="URGENT">Urgent</option><option value="EMERGENCY">Emergency</option></select></div><input id="am_notes" placeholder="Notes (optional)" style="margin-top:8px"><button class="btn" style="margin-top:12px" onclick="bookAmb()">🚑 Book ambulance</button></div>`:'')+
+  `<div class="glass card" style="margin-top:16px"><h3>Active trips (${active.length})</h3>${active.length?active.map(t=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(t.patientName)} · ${esc(t.pickup)} → ${esc(t.destination)}</b><span>${pl(t.priority)} ${pl(t.status)}</span></div><div style="color:var(--mut);font-size:12px;margin:4px 0">${t.ambulanceId?esc(t.ambulanceId)+' · ETA '+esc(t.etaMin)+' min':'Queued — waiting for a free ambulance'} · booked by ${esc(t.requestedBy)}</div><div style="color:var(--mut);font-size:12px">${esc(t.timeline[t.timeline.length-1].event)}</div><div style="display:flex;gap:6px;margin-top:8px">${isStaff&&nextLbl[t.status]?`<button class="btn" style="padding:6px 12px;font-size:12px" onclick="ambAdvance('${esc(t.id)}')">${nextLbl[t.status]}</button>`:''}${isStaff||isAdmin?`<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="ambCancel('${esc(t.id)}')">Cancel${isAdmin?' (override)':''}</button>`:''}</div></div>`).join(''):'<div style="color:var(--mut);margin-top:8px">No active trips.</div>'}</div>
+  <div class="glass card tw" style="margin-top:16px"><h3 style="margin-bottom:10px">Recent trips</h3><table><tr><th>Patient</th><th>Route</th><th>Priority</th><th>Status</th></tr>${done.map(t=>`<tr><td>${esc(t.patientName)}</td><td>${esc(t.pickup)} → ${esc(t.destination)}</td><td>${pl(t.priority)}</td><td>${pl(t.status)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mut)">None yet.</td></tr>'}</table></div>`;
+},
+
+trans: async()=>{
+  const list=await api('/ops/transports');
+  const canReq=['nurse','doctor'].includes(ME.user.role), isStaff=ME.user.role==='staff';
+  const openL=list.filter(t=>t.status!=='DONE');
+  return H('Patient Transport','Wheelchair, stretcher and escort requests inside the hospital')+
+  (canReq?`<div class="glass card" style="margin-bottom:16px"><h3>Request transport</h3><div class="grid g4" style="margin-top:12px"><input id="tr_pat" placeholder="Patient name"><input id="tr_from" placeholder="From (e.g. ICU-02)"><input id="tr_to" placeholder="To (e.g. Radiology)"><select id="tr_mode"><option value="WHEELCHAIR">Wheelchair</option><option value="STRETCHER">Stretcher</option><option value="ESCORT">Escort</option></select></div><select id="tr_pr" style="margin-top:8px"><option value="ROUTINE">Routine</option><option value="URGENT">Urgent</option></select><button class="btn" style="margin-top:12px" onclick="reqTransport()">Request</button></div>`:'')+
+  `<div class="glass card tw"><table><tr><th>Patient</th><th>Route</th><th>Mode</th><th>Priority</th><th>Status</th><th></th></tr>${openL.length?openL.map(t=>`<tr><td><b>${esc(t.patientName)}</b></td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.mode)}</td><td>${pl(t.priority)}</td><td>${pl(t.status)}${t.assignedTo?' · '+esc(t.assignedTo):''}</td><td>${isStaff&&t.status==='OPEN'?`<button class="btn" style="padding:6px 12px;font-size:12px" onclick="trAct('${esc(t.id)}','claim')">Take task</button>`:''}${isStaff&&t.status==='ASSIGNED'?`<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="trAct('${esc(t.id)}','complete')">Mark done</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--mut)">No open requests.</td></tr>'}</table></div>`;
+},
+
+equip: async()=>{
+  const list=await api('/ops/equipment'); const role=ME.user.role;
+  const acts={AVAILABLE:[['IN_USE','Take into use',['nurse','doctor','staff']],['MAINTENANCE','Send to maintenance',['staff']]],IN_USE:[['NEEDS_CLEANING','Return (needs cleaning)',['nurse','doctor','staff']]],NEEDS_CLEANING:[['AVAILABLE','Mark cleaned',['staff']],['MAINTENANCE','Send to maintenance',['staff']]],MAINTENANCE:[['NEEDS_CLEANING','Repaired — needs cleaning',['staff']]]};
+  return H('Equipment Tracker','Used equipment always goes through cleaning before it can be issued again')+
+  `<div class="glass card tw"><table><tr><th>ID</th><th>Equipment</th><th>Location</th><th>Status</th><th>Last cleaned</th><th></th></tr>${list.map(e=>`<tr><td class="mono">${esc(e.id)}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.location)}</td><td>${pl(e.status)}</td><td style="font-size:12px;color:var(--mut)">${new Date(e.cleanedAt).toLocaleString()} · ${esc(e.cleanedBy)}</td><td style="display:flex;gap:6px;flex-wrap:wrap">${(acts[e.status]||[]).filter(a=>a[2].includes(role)).map(a=>`<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="eqMove('${esc(e.id)}','${a[0]}')">${a[1]}</button>`).join('')}</td></tr>`).join('')}</table></div>`;
+},
+
+drpt: async()=>{
+  const [pts,reports,rxs]=await Promise.all([api('/reports/patients'),api('/reports'),api('/prescriptions')]);
+  const opts=pts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.condition)}${p.discharged?' (discharged)':''}</option>`).join('')||'<option value="">No patients assigned</option>';
+  const drafts=reports.filter(r=>r.status==='DRAFT');
+  const approved=reports.filter(r=>r.status==='APPROVED');
+  const activeRx=rxs.filter(x=>x.status==='ACTIVE');
+  const rxRow=i=>`<div class="grid g4" style="margin-top:8px"><input id="rx_drug${i}" placeholder="Medicine"><input id="rx_dose${i}" placeholder="Dose e.g. 75 mg"><input id="rx_freq${i}" placeholder="e.g. Twice daily"><input id="rx_dur${i}" placeholder="e.g. 7 days"></div>`;
+  return H('Reports & Prescriptions','AI drafts the report — you review, edit and approve before the patient ever sees it')+
+  `<div class="grid g2">
+  <div class="glass card"><h3>1 · Generate AI report draft</h3><div class="grid g2" style="margin-top:12px"><select id="gr_patient">${opts}</select><button class="btn" onclick="genReport()">✦ Generate draft</button></div><div style="color:var(--mut);font-size:12px;margin-top:10px">AI only summarises recorded facts. You write the prescription yourself.</div></div>
+  <div class="glass card"><h3>2 · Issue prescription card</h3><select id="rx_patient" style="margin-top:12px">${opts}</select>${rxRow(0)}${rxRow(1)}${rxRow(2)}<input id="rx_note" placeholder="Instructions (optional)" style="margin-top:8px"><button class="btn" style="margin-top:12px" onclick="issueRx()">Issue prescription</button></div></div>
+  <div class="glass card" style="margin-top:16px"><h3>Drafts awaiting your approval (${drafts.length})</h3>${drafts.length?drafts.map(r=>`<div style="border-top:1px solid var(--line);padding:14px 0;margin-top:10px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><b>${esc(r.patientName)}</b><span class="pill p-inf">DRAFT · ${esc(r.generatedBy)}</span></div><input id="dr_dx_${esc(r.id)}" value="${esc(r.diagnosis)}" style="margin-top:8px" placeholder="Diagnosis"><textarea id="dr_sum_${esc(r.id)}" rows="9" style="margin-top:8px">${esc(r.summary)}</textarea><input id="dr_notes_${esc(r.id)}" value="${esc(r.doctorNotes)}" style="margin-top:8px" placeholder="Doctor's notes (optional)"><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" onclick="saveReport('${esc(r.id)}')">Save edits</button><button class="btn" onclick="approveReport('${esc(r.id)}')">✔ Approve & publish to patient</button><button class="ghost" onclick="rejectReport('${esc(r.id)}')">Reject</button></div></div>`).join(''):'<div style="color:var(--mut);margin-top:8px">No drafts. Generate one above.</div>'}</div>
+  <div class="glass card" style="margin-top:16px"><h3>Ongoing prescriptions (${activeRx.length})</h3>${activeRx.length?activeRx.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b>${esc(x.patientName)}</b><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="completeRx('${esc(x.id)}')">Mark course complete</button></div>${rxCard(x)}`).join(''):'<div style="color:var(--mut);margin-top:8px">No active prescriptions.</div>'}</div>
+  <h3 style="margin:22px 0 10px">Approved reports (${approved.length})</h3>${approved.length?approved.map(reportCard).join(''):'<div class="glass card" style="color:var(--mut)">None yet.</div>'}`;
+},
+
+prpt: async()=>{
+  const [reports,rxs,diets,medlog]=await Promise.all([api('/reports'),api('/prescriptions'),api('/diets'),api('/nursing/meds')]);
+  const active=rxs.filter(x=>x.status==='ACTIVE');
+  return H('Reports & Prescriptions','Documents approved by your doctor')+
+  `<div class="glass card"><h3>💊 Ongoing prescription</h3>${active.length?active.map(rxCard).join(''):'<div style="color:var(--mut);margin-top:8px">No active prescription right now.</div>'}</div>
+  <div class="glass card" style="margin-top:16px"><h3>⏰ Today's medicine schedule</h3>${active.length?`<div class="tw"><table><tr><th>Medicine</th><th>Dose</th><th>Times</th><th>Last dose</th></tr>${active.flatMap(x=>x.items.map(i=>{const l=medlog.find(m=>m.drug===i.drug&&m.status==='GIVEN');return `<tr><td><b>${esc(i.drug)}</b></td><td>${esc(i.dose)}</td><td class="mono">${medTimes(i.frequency).join(' · ')}</td><td style="font-size:12px;color:var(--mut)">${l?new Date(l.at).toLocaleString()+' · '+esc(l.by):'Not given yet'}</td></tr>`})).join('')}</table></div>`:'<div style="color:var(--mut);margin-top:8px">No medicines scheduled.</div>'}</div>
+  <div class="glass card" style="margin-top:16px"><h3>🥗 Your diet plan</h3>${diets.length?`<div style="white-space:pre-wrap;margin-top:10px;font-size:13.5px;line-height:1.6">${esc(diets[0].plan)}</div>${diets[0].restrictions?`<div style="margin-top:10px;font-size:13px"><b>Avoid:</b> ${esc(diets[0].restrictions)}</div>`:''}<div style="color:var(--mut);font-size:12px;margin-top:10px">Approved by Dr. ${esc(diets[0].approvedBy)} · ${new Date(diets[0].approvedAt).toLocaleDateString()}</div>`:'<div style="color:var(--mut);margin-top:8px">Your doctor has not approved a diet plan yet.</div>'}</div>
+  <h3 style="margin:22px 0 10px">Approved reports (${reports.length})</h3>${reports.length?reports.map(reportCard).join(''):'<div class="glass card" style="color:var(--mut)">No approved reports yet. Your report appears here after your doctor reviews and approves it.</div>'}`;
+},
+
+arpt: async()=>{
+  const reports=await api('/reports');
+  return H('All Reports','Read-only oversight of every report and its approval status')+
+  `<div class="glass card tw"><table><tr><th>No.</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Source</th><th>Created</th></tr>${reports.length?reports.map(r=>`<tr><td class="mono">${esc(r.number||'—')}</td><td><b>${esc(r.patientName)}</b></td><td>Dr. ${esc(r.doctorName)}</td><td><span class="pill ${r.status==='APPROVED'?'p-ok':r.status==='REJECTED'?'p-cr':'p-inf'}">${esc(r.status)}</span></td><td>${esc(r.generatedBy)}</td><td>${new Date(r.createdAt).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--mut)">No reports yet.</td></tr>'}</table></div>`;
+},
+
+clean: async()=>{
+  const rooms=await api('/rooms');
+  const isStaff=ME.user.role==='staff';
+  const canFlag=['doctor','nurse','admin'].includes(ME.user.role);
+  const isAdmin=ME.user.role==='admin';
+  const crew=isAdmin?await api('/sanitation/crew'):[];
+  const ov=isAdmin?await api('/sanitation/overview'):null;
+  const ovHtml=ov?`<div class="grid g4" style="margin-bottom:16px">${KPI('Awaiting cleaning',ov.rooms.PENDING||0)}${KPI('Being cleaned',(ov.rooms.ASSIGNED||0)+(ov.rooms.IN_PROGRESS||0)+(ov.rooms.QC_REVIEW||0))}${KPI('Areas overdue',ov.areas.overdue+' / '+ov.areas.total)}${KPI('Open tasks',ov.tasks.open+(ov.tasks.urgent?' ('+ov.tasks.urgent+' urgent)':''))}</div>${ov.crew.length?`<div class="glass card tw" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Crew workload</h3><table><tr><th>Staff</th><th>Rooms in hand</th><th>Open tasks</th></tr>${ov.crew.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td class="mono">${c.roomsActive}</td><td class="mono">${c.tasksOpen}</td></tr>`).join('')}</table></div>`:''}`:'';
+  let reportHtml='';
+  if(ME.user.role==='admin'){
+    try{
+      const rep=await api('/rooms/reports/summary');
+      reportHtml=`<div class="glass card" style="margin-top:20px"><h3>Sanitation Performance</h3>
+      <div class="grid g4" style="margin-top:12px">${KPI('Cycles completed',rep.completedCycles)}${KPI('Avg. cycle time',rep.avgMinutes+' min')}${KPI('Deep cleans',rep.deepCleans)}${KPI('Active crew',rep.byStaff.length)}</div>
+      ${rep.byStaff.length?`<div class="tw" style="margin-top:14px"><table><tr><th>Staff</th><th>Cycles</th><th>Total minutes</th></tr>${rep.byStaff.map(s=>`<tr><td><b>${s.staffName}</b></td><td class="mono">${s.cycles}</td><td class="mono">${s.totalMinutes}</td></tr>`).join('')}</table></div>`:''}</div>`;
+    }catch(e){}
+  }
+  const cards=rooms.map(r=>{
+    const mine=r.assignedStaffId===ME.user.profileId;
+    const pct=(r.checklist&&r.checklist.length)?Math.round(r.checklist.filter(c=>c.done).length/r.checklist.length*100):0;
+    let actions='';
+    if(isStaff){
+      if(r.status==='PENDING'){
+        actions='<button class="btn" style="width:100%;margin-top:10px" onclick="claimRoom(\''+r.id+'\')">Claim room</button>';
+      } else if((r.status==='ASSIGNED'||r.status==='IN_PROGRESS')&&mine){
+        const items=(r.checklist||[]).map(c=>'<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;padding:5px 0"><input type="checkbox" style="width:auto" '+(c.done?'checked':'')+' onchange="toggleChecklist(\''+r.id+'\',\''+c.id+'\',this.checked)">'+c.label+'</label>').join('');
+        actions=items+'<button class="ghost" style="width:100%;margin-top:10px" onclick="advanceRoom(\''+r.id+'\')">Send for quality check</button>';
+      } else if(r.status==='QC_REVIEW'&&mine){
+        actions='<div style="color:var(--mut);font-size:12px;margin:8px 0">All tasks logged — confirm and release the room.</div><button class="btn" style="width:100%" onclick="advanceRoom(\''+r.id+'\')">Confirm & release room</button>';
+      } else if(['ASSIGNED','IN_PROGRESS','QC_REVIEW'].includes(r.status)&&!mine){
+        actions='<div style="color:var(--mut);font-size:12px;margin-top:8px">Assigned to '+esc(r.assignedStaffName||'another staff member')+'</div>';
+      }
+    } else if(isAdmin&&['PENDING','ASSIGNED','IN_PROGRESS','QC_REVIEW'].includes(r.status)){
+      actions=`<select id="as_${r.id}" style="width:100%;margin-top:10px"><option value="">Assign / reassign to…</option>${crew.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1;font-size:12px;padding:8px" onclick="adminAssign('${r.id}',${r.status==='PENDING'?'false':'true'})">Assign</button><button class="ghost" style="flex:1;font-size:12px;padding:8px" onclick="adminForceRelease('${r.id}')">Force release</button></div>`+(r.cycleType!=='DEEP'&&['PENDING','ASSIGNED'].includes(r.status)?`<button class="ghost" style="width:100%;margin-top:6px;font-size:12px" onclick="flagDeepClean('${r.id}')">⚠ Flag for deep clean</button>`:'');
+    } else if(canFlag&&['PENDING','ASSIGNED'].includes(r.status)&&r.cycleType!=='DEEP'){
+      actions='<button class="ghost" style="width:100%;margin-top:10px;font-size:12px" onclick="flagDeepClean(\''+r.id+'\')">⚠ Flag for deep clean</button>';
+    }
+    const cycleTag=r.cycleType?(' · <b style="color:'+(r.cycleType==='DEEP'?'var(--cr)':'var(--mut)')+'">'+r.cycleType+' clean</b>'):'';
+    const assignedRow=r.assignedStaffName?('<div style="font-size:12px;color:var(--mut)">Assigned: <b style="color:var(--ink)">'+esc(r.assignedStaffName)+'</b></div>'):'';
+    const progressRow=(r.checklist&&r.checklist.length)?('<div class="bar" style="margin-top:8px"><i style="width:'+pct+'%"></i></div><div style="font-size:11px;color:var(--mut);margin-top:4px">'+pct+'% checklist complete</div>'):'';
+    return '<div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center"><b class="mono" style="font-size:16px">'+r.id+'</b><span class="pill '+rk(r.status)+'">'+r.status.replace('_',' ')+'</span></div><div style="color:var(--mut);font-size:12px;margin:8px 0">'+r.ward+cycleTag+'</div>'+assignedRow+progressRow+actions+'</div>';
+  }).join('');
+  return H('Sanitation & Bed Turnover', isStaff?'Claim a room, work the checklist, then advance it through the cycle':'Live sanitation status — PENDING → ASSIGNED → IN PROGRESS → QC REVIEW → READY. Only sanitation staff can act on a room.')+
+  `${ovHtml}<div class="grid g3">${cards}</div>${reportHtml}`;
+},
+
+tasks: async()=>{
+  const canCreate=['doctor','nurse'].includes(ME.user.role);
+  const tasksList=await api('/tasks');
+  let patientList=[];
+  if(canCreate){
+    if(ME.user.role==='doctor'){const me=await api('/doctors/me');patientList=me.patients;}
+    else {patientList=await api('/patients');}
+  }
+  const patientOptions=patientList.length?patientList.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''):'<option value="">No patients available</option>';
+  const open=tasksList.filter(t=>t.status!=='DONE');
+  const done=tasksList.filter(t=>t.status==='DONE');
+  return H('Care Tasks','Short-cycle nursing to-dos tied to a patient — meds, observations, follow-ups')+
+  (canCreate?`<div class="glass card" style="margin-bottom:16px"><h3>New task</h3>
+  <div class="grid g3" style="margin-top:12px"><select id="ct_patient">${patientOptions}</select><input id="ct_task" placeholder="e.g. 08:00 medication round"><select id="ct_priority"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></div>
+  <button class="btn" style="margin-top:12px" onclick="addCareTask()">+ Add task</button></div>`:'')+
+  `<div class="grid g2"><div class="glass card"><h3>Open (${open.length})</h3>${open.length?open.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${t.task}</b><div style="color:var(--mut);font-size:12px">${t.patientName} · ${t.priority}</div></span>${canCreate?`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="completeCareTask('${t.id}')">Mark done</button>`:''}</div>`).join(''):`<div style="color:var(--mut)">Nothing open.</div>`}</div>
+  <div class="glass card"><h3>Completed (${done.length})</h3>${done.length?done.map(t=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${t.task}</b><div style="color:var(--mut);font-size:12px">${t.patientName} · done by ${t.completedBy}</div></div>`).join(''):`<div style="color:var(--mut)">No completed tasks yet.</div>`}</div></div>`;
+},
+
+handoff: async()=>{
+  const notes=await api('/tasks/handoff/notes');
+  return H('Shift Handoff Notes','Leave notes for the next shift — visible to nurses, doctors and admin')+
+  `<div class="glass card" style="margin-bottom:16px"><h3>New note</h3>
+  <div class="grid g2" style="margin-top:12px"><input id="hn_ward" placeholder="Ward (e.g. ICU)"><input id="hn_note" placeholder="What should the next shift know?"></div>
+  <button class="btn" style="margin-top:12px" onclick="addHandoffNote()">+ Add note</button></div>
+  <div class="glass card">${notes.length?notes.map(n=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between"><b>${n.ward}</b><span class="mono" style="color:var(--mut);font-size:11px">${n.time}</span></div><div style="margin-top:6px">${n.note}</div><div style="color:var(--mut);font-size:11px;margin-top:4px">— ${n.author}</div></div>`).join(''):`<div style="color:var(--mut)">No handoff notes yet.</div>`}</div>`;
+},
+
+maint: async()=>{
+  const list=await api('/maintenance');
+  const isStaff=ME.user.role==='staff';
+  return H('Maintenance Requests','Facility issues logged by any role — resolved by sanitation/facilities staff')+
+  `<div class="glass card" style="margin-bottom:16px"><h3>Report an issue</h3>
+  <div class="grid g3" style="margin-top:12px"><input id="mt_ward" placeholder="Ward"><input id="mt_room" placeholder="Room/Bed ID (optional)"><select id="mt_priority"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></div>
+  <div class="field" style="margin-top:12px"><input id="mt_issue" placeholder="Describe the issue"></div>
+  <button class="btn" onclick="reportMaintenance()">+ Report issue</button></div>
+  <div class="glass card tw"><table><tr><th>Issue</th><th>Ward/Room</th><th>Priority</th><th>Status</th><th>Reported by</th><th></th></tr>
+  ${list.length?list.map(m=>`<tr><td>${m.issue}</td><td class="mono">${m.ward}${m.roomId?' / '+m.roomId:''}</td><td>${m.priority}</td><td><span class="pill ${rk(m.status)}">${m.status}</span></td><td>${m.reportedBy}</td><td>${isStaff&&m.status!=='RESOLVED'?`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="resolveMaintenance('${m.id}','${m.status==='OPEN'?'IN_PROGRESS':'RESOLVED'}')">${m.status==='OPEN'?'Start work':'Mark resolved'}</button>`:''}</td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--mut)">No maintenance requests yet.</td></tr>`}</table></div>`;
+},
+
+sim: async()=>{
+  const scenarios=await api('/simulation/scenarios');
+  return H('Simulation Center','Every scenario mutates the real hospital state')+
+  `<div class="grid g3">${scenarios.map(s=>`<button class="glass card" style="text-align:left" onclick="runSim('${s.name}')"><b style="font-size:16px">${s.name}</b><div style="color:var(--mut);font-size:12.5px;margin-top:8px;line-height:1.6">${s.description}</div><div class="pill p-inf" style="margin-top:12px;display:inline-block">Run scenario →</div></button>`).join('')}</div>
+  <div id="simout" style="margin-top:18px"></div>`;
+},
+
+or: async()=>{
+  const isDoctor=ME.user.role==='doctor';
+  const [patientsRaw, orRooms, schedule]=await Promise.all([
+    api(isDoctor?'/doctors/me':'/patients'),
+    api('/or-schedule/rooms'),
+    api('/or-schedule')
+  ]);
+  const patients=isDoctor?patientsRaw.patients:patientsRaw;
+  const ORROOMS=['OR-01','OR-02','OR-03','OR-04','OR-05'];
+  const order={CRITICAL:0,HIGH:1,MEDIUM:2,STABLE:3};
+  const queue=[...patients].filter(p=>order[p.riskLevel]<=1).sort((a,b)=>order[a.riskLevel]-order[b.riskLevel]);
+  const assigned=queue.map((p,i)=>({...p, or:ORROOMS[i%ORROOMS.length], duration: p.riskLevel==='CRITICAL'?'Emergency · ASAP':'Priority slot · within 2h'}));
+
+  const upcoming=[...schedule].filter(s=>s.status==='SCHEDULED').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const patientOptions=patients.length?patients.map(p=>`<option value="${p.id}">${p.name}</option>`).join(''):'<option value="">No patients available</option>';
+  const roomOptions=orRooms.map(r=>`<option>${r}</option>`).join('');
+
+  return H('OR Scheduling','Automatically prioritized by current patient risk level — CRITICAL and HIGH first')+
+  `<div class="grid g3">${assigned.length?assigned.map(p=>`<div class="glass card" style="border-left:4px solid ${p.riskLevel==='CRITICAL'?'var(--cr)':'var(--wr)'}"><span class="pill ${rk(p.riskLevel)}">${p.riskLevel}</span>
+  <h3 style="margin:12px 0 4px">${p.name}</h3><div style="color:var(--mut);font-size:13px">${p.condition}</div>
+  <div class="mono" style="margin-top:12px;font-size:13px"><b>${p.or}</b> · ${p.duration}</div></div>`).join(''):`<div class="glass card" style="color:var(--mut)">No patients currently require urgent OR prioritization.</div>`}</div>
+  <div class="glass card" style="margin-top:16px;color:var(--mut);font-size:13px">Queue recalculates live from real patient risk — MEDIUM/STABLE patients are scheduled electively and not shown here.</div>
+
+  <div class="glass card" style="margin-top:24px"><h3>⧗ Time-Based Scheduling <span class="pill p-inf" style="margin-left:8px;vertical-align:middle">Add-on</span></h3>
+  <p style="color:var(--mut);font-size:13px;margin:8px 0 16px">Book a specific future OR slot for a non-urgent or elective procedure — independent of the live risk queue above.</p>
+  <div class="grid g4">
+    <select id="ors_patient">${patientOptions}</select>
+    <select id="ors_room">${roomOptions}</select>
+    <input id="ors_date" type="date">
+    <input id="ors_time" type="time">
+  </div>
+  <div class="grid g2" style="margin-top:12px"><input id="ors_proc" placeholder="Procedure (e.g. Appendectomy)"><input id="ors_dur" placeholder="Duration (e.g. 90 min)"></div>
+  <button class="btn" style="margin-top:14px" onclick="bookORSlot()">Schedule OR time</button></div>
+
+  <div class="glass card tw" style="margin-top:16px"><h3 style="margin-bottom:12px">Upcoming scheduled procedures</h3>
+  <table><tr><th>Patient</th><th>OR</th><th>Date</th><th>Time</th><th>Procedure</th><th>Duration</th><th>Status</th><th></th></tr>
+  ${upcoming.length?upcoming.map(s=>`<tr><td><b>${s.patientName}</b></td><td class="mono">${s.orRoom}</td><td class="mono">${s.date}</td><td class="mono">${s.time}</td><td>${s.procedure}</td><td class="mono">${s.duration}</td><td><span class="pill p-inf">${s.status}</span></td><td><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="cancelORSlot('${s.id}')">Cancel</button></td></tr>`).join(''):`<tr><td colspan="8" style="color:var(--mut)">No time-based OR slots scheduled yet.</td></tr>`}</table></div>`;
+},
+
+rec: async()=>{
+  const report=await api('/simulation/report');
+  const recs=[];
+  const s=report.hospitalState;
+  if(s.icuPressure>80) recs.push(['HIGH','ICU pressure elevated',`ICU pressure is at ${s.icuPressure}%.`,'Free up step-down beds and review discharge-ready patients.']);
+  if(s.staffPressure>75) recs.push(['HIGH','Staff load elevated',`Staff pressure is at ${s.staffPressure}%.`,'Reallocate available nurses/doctors to high-load wards.']);
+  if(s.orPressure>75) recs.push(['MEDIUM','OR pressure elevated',`OR pressure is at ${s.orPressure}%.`,'Reschedule non-urgent elective procedures.']);
+  if(report.stockoutRiskItems.length) recs.push(['HIGH','Inventory stockout risk',`${report.stockoutRiskItems.length} item(s) below safe cover: ${report.stockoutRiskItems.join(', ')}.`,'Raise purchase orders for flagged items immediately.']);
+  if(!recs.length) recs.push(['LOW','All systems nominal','No pressure thresholds are currently breached.','Continue routine monitoring.']);
+  return H('Optimization Recommendations','Generated live from current hospital state — not scripted')+
+  `<div class="grid g2">${recs.map(r=>`<div class="glass card"><span class="pill ${rk(r[0])}">${r[0]} PRIORITY</span><h3 style="margin:12px 0">${r[1]}</h3><p style="color:var(--mut);line-height:1.7">${r[2]}</p><p style="margin-top:10px;font-weight:600;color:var(--ok)">${r[3]}</p></div>`).join('')}</div>`;
+},
+
+aud: async()=>{
+  const log=await api('/audit');
+  return H('System Activity','Every automated and manual action, in order')+
+  `<div class="glass card">${log.length?log.map(a=>`<div style="display:flex;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)"><b class="mono" style="color:var(--ac);white-space:nowrap">${a.time}</b><span>${a.message}</span></div>`).join(''):'<div style="color:var(--mut)">No activity yet.</div>'}</div>`;
+},
+
+dsh: async()=>{
+  if(ME.user.role==='doctor'){
+    const me=await api('/doctors/me');
+    return H('Clinical Workspace','Dr. '+me.name+' · '+me.specialty)+
+    `<div class="grid g4">${KPI('Assigned Patients',me.patients.length)}${KPI('Specialty',me.specialty)}${KPI('Critical',me.patients.filter(p=>p.riskLevel==='CRITICAL').length)}${KPI('High Risk',me.patients.filter(p=>p.riskLevel==='HIGH').length)}</div>
+    <div class="glass card" style="margin-top:16px"><h3>Your patients</h3><div class="tw" style="margin-top:12px"><table><tr><th>Patient</th><th>Bed</th><th>HR</th><th>SpO₂</th><th>Risk</th><th></th></tr>
+    ${me.patients.length?me.patients.map(p=>`<tr><td><b>${p.name}</b></td><td class="mono">${p.bedId||'—'}</td><td class="mono">${VT(p,'hr')}</td><td class="mono">${VT(p,'spo2','%')}</td><td><span class="pill ${rk(p.riskLevel)}">${p.riskLevel}</span></td><td><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="doDischarge('${p.id}')">Discharge</button></td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--mut)">No patients assigned yet.</td></tr>`}</table></div></div>`;
+  } else {
+    const patients=await api('/patients');
+    return H('Nurse Station','Patients under active monitoring')+
+    `<div class="glass card tw"><table><tr><th>Patient</th><th>Bed</th><th>HR</th><th>SpO₂</th><th>Risk</th><th></th></tr>
+    ${patients.length?patients.map(p=>`<tr><td><b>${p.name}</b></td><td class="mono">${p.bedId||'—'}</td><td class="mono">${VT(p,'hr')}</td><td class="mono">${VT(p,'spo2','%')}</td><td><span class="pill ${rk(p.riskLevel)}">${p.riskLevel}</span></td><td><button class="ghost" style="font-size:12px;padding:6px 12px" onclick="openVitals('${p.id}')">Update vitals</button></td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--mut)">No patients yet.</td></tr>`}</table></div><div id="vitalsPanel"></div>`;
+  }
+},
+dpat: async()=>VIEWS.pat(),
+
+dreq: async()=>{
+  const reqs=await api('/requests');
+  return H('Chat Requests','Patients asking to talk with you directly')+
+  `<div class="grid g2">${reqs.length?reqs.map(r=>`<div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${r.patientName}</b><span class="pill ${r.status==='PENDING'?'p-wr':r.status==='ACCEPTED'?'p-ok':'p-cr'}">${r.status}</span></div>
+  <p style="margin:14px 0;line-height:1.7;padding:14px;background:rgba(255,255,255,.55);border-radius:16px;border:1px solid var(--line)">"${r.reason}"</p>
+  ${r.status==='PENDING'?`<div style="display:flex;gap:10px"><button class="btn" onclick="respondReq('${r.id}','ACCEPTED')">Accept</button><button class="ghost" onclick="respondReq('${r.id}','REJECTED')">Reject</button></div>`:`<div style="color:var(--mut);font-size:13px">Already ${r.status.toLowerCase()}</div>`}</div>`).join(''):`<div class="glass card" style="color:var(--mut)">No requests yet.</div>`}</div>`;
+},
+
+dapt: async()=>{
+  const appts=await api('/appointments');
+  return H('Appointment Requests','Patients requesting a visit with you')+
+  `<div class="grid g2">${appts.length?appts.map(a=>`<div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${a.patientName}</b><span class="pill ${a.status==='CONFIRMED'?'p-ok':a.status==='CANCELLED'?'p-cr':a.status==='COMPLETED'?'p-inf':'p-wr'}">${a.status}</span></div>
+  <div style="color:var(--mut);font-size:13px;margin:8px 0">${a.date} at ${a.time}</div>
+  <p style="margin:10px 0;line-height:1.6;padding:12px;background:rgba(255,255,255,.55);border-radius:14px;border:1px solid var(--line)">"${a.reason}"</p>
+  ${a.status==='REQUESTED'?`<div style="display:flex;gap:10px"><button class="btn" onclick="respondAppt('${a.id}','CONFIRMED')">Confirm</button><button class="ghost" onclick="respondAppt('${a.id}','CANCELLED')">Decline</button></div>`:a.status==='CONFIRMED'?`<button class="ghost" onclick="respondAppt('${a.id}','COMPLETED')">Mark completed</button>`:`<div style="color:var(--mut);font-size:13px">Already ${a.status.toLowerCase()}</div>`}</div>`).join(''):`<div class="glass card" style="color:var(--mut)">No appointment requests yet.</div>`}</div>`;
+},
+
+appt: async()=>{
+  const [doctors, appts]=await Promise.all([api('/doctors/directory'), api('/appointments')]);
+  const doctorOptions=doctors.length?doctors.map(d=>`<option value="${d.id}">${d.name} — ${d.specialty}</option>`).join(''):'<option value="">No doctors available</option>';
+  return H('Book an Appointment','Request a visit with any doctor on the roster — not limited to your assigned doctor')+
+  `<div class="glass card" style="margin-bottom:16px"><h3>New appointment request</h3>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="field"><label>Doctor</label><select id="ap_doctor">${doctorOptions}</select></div>
+    <div class="field"><label>Reason for visit</label><input id="ap_reason" placeholder="e.g. Follow-up consultation"></div>
+  </div>
+  <div class="grid g2">
+    <div class="field"><label>Date</label><input id="ap_date" type="date"></div>
+    <div class="field"><label>Time</label><input id="ap_time" type="time"></div>
+  </div>
+  <button class="btn" onclick="bookAppointment()">Request appointment</button></div>
+
+  <div class="glass card tw"><h3 style="margin-bottom:12px">Your appointments</h3>
+  <table><tr><th>Doctor</th><th>Specialty</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th></th></tr>
+  ${appts.length?appts.map(a=>`<tr><td><b>${a.doctorName}</b></td><td>${a.specialty||'—'}</td><td class="mono">${a.date}</td><td class="mono">${a.time}</td><td>${a.reason}</td><td><span class="pill ${a.status==='CONFIRMED'?'p-ok':a.status==='CANCELLED'?'p-cr':a.status==='COMPLETED'?'p-inf':'p-wr'}">${a.status}</span></td><td>${a.status==='REQUESTED'||a.status==='CONFIRMED'?`<button class="ghost" style="font-size:12px;padding:6px 12px" onclick="cancelAppointment('${a.id}')">Cancel</button>`:''}</td></tr>`).join(''):`<tr><td colspan="7" style="color:var(--mut)">No appointments booked yet.</td></tr>`}</table></div>`;
+},
+
+pdash: async()=>{
+  const p=await api('/patients/me');
+  return H('Good day, '+p.name.split(' ')[0],'Your personal care portal')+
+  `<div class="grid g4">${KPI('Care Status',p.vitals?p.riskLevel:'Awaiting nurse check')}${KPI('Assigned Doctor',p.doctor?p.doctor.name:'Pending')}${KPI('Bed',p.bedId||'—')}${KPI('Heart Rate',p.vitals?p.vitals.hr+' bpm':'—')}</div>
+  <div class="grid g2" style="margin-top:16px"><div class="glass card"><h3>Your vitals</h3>${p.vitals?`<div style="margin-top:12px">${PB('SpO₂',p.vitals.spo2)}${PB('Heart Rate (scaled)',Math.min(99,p.vitals.hr))}${PB('Respiratory Rate (scaled)',Math.min(99,p.vitals.rr*3))}</div><div style="color:var(--mut);font-size:12px;margin-top:8px">Blood Pressure: ${p.vitals.bp}</div><div style="color:var(--mut);font-size:12px;margin-top:4px">${VNOTE(p)}</div>${p.vitalsHistory&&p.vitalsHistory.length>1?`<div style="margin-top:12px;font-size:12px;color:var(--mut)">Heart rate trend ${spark(p.vitalsHistory.map(h=>h.hr),'#ff6b81')}<br>SpO₂ trend ${spark(p.vitalsHistory.map(h=>h.spo2),'#4ecdc4')}</div>`:''}`:`<p style="margin:12px 0;color:var(--mut)">Your vitals haven't been recorded yet. A nurse will check them shortly, and they will appear here once updated.</p>`}</div>
+  <div class="glass card"><h3>Your care team</h3><p style="margin:12px 0;color:var(--mut)">${p.doctor?`Assigned automatically to <b style="color:var(--ink)">${p.doctor.name}</b> (${p.doctor.specialty}) based on your condition and current caseloads.`:'A doctor will be assigned automatically once one is available on the roster.'}</p>
+  <button class="btn" onclick="go('chat')">✦ Ask the care assistant</button> <button class="ghost" onclick="requestDoctorChat()">Request doctor chat</button> <button class="ghost" onclick="go('appt')">🗓 Book appointment</button></div></div>`;
+},
+
+chat: async()=>{
+  const html=H('VitalOps Care Assistant','Personalized to your condition and vitals · powered by real AI when configured')+
+  `<div class="glass"><div class="chat" id="chatbox"></div>
+  <div style="display:flex;gap:10px;padding:16px;border-top:1px solid var(--line)"><input id="cin" placeholder="Describe how you're feeling…" onkeydown="if(event.key=='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send</button></div></div>
+  <div class="glass card" style="margin-top:16px;font-size:12px;color:var(--mut)">⚠ Decision support only — not a medical diagnosis. For emergencies, contact hospital staff immediately.</div>`;
+  setTimeout(async()=>{
+    const p=await api('/patients/me');
+    const box=$('#chatbox');
+    if(box && p.chatHistory && p.chatHistory.length){
+      box.innerHTML=p.chatHistory.map(m=>`<div class="msg ${m.role==='user'?'me':'bot'}">${m.content}</div>`).join('');
+      box.scrollTop=box.scrollHeight;
+    } else if(box){
+      box.innerHTML=`<div class="msg bot">Hello ${p.name.split(' ')[0]} — I'm your VitalOps care assistant. Tell me how you're feeling and I'll help, and can reach your doctor if needed.</div>`;
+    }
+  },50);
+  return html;
+},
+
+ptl: async()=>{
+  const p=await api('/patients/me');
+  return H('Your Care Timeline','Every event in your admission, automatically logged')+
+  `<div class="glass card"><div class="tl">${p.timeline.map(t=>`<div><b class="mono" style="color:var(--ac);font-size:12px">${t.time}</b><div>${t.event}</div></div>`).join('')}</div></div>`;
+}
+};
+
+function toggleAddPatient(){
+  const el=$('#addPatientPanel');
+  if(el.innerHTML){el.innerHTML='';return}
+  el.innerHTML=`<div class="glass card fade" style="margin-bottom:14px"><h3>Add new patient</h3>
+  <div class="grid g4" style="margin-top:12px"><input id="np_name" placeholder="Full name"><input id="np_age" type="number" placeholder="Age"><select id="np_gender"><option>Female</option><option>Male</option><option>Other</option></select><input id="np_condition" placeholder="Condition / specialty"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut)"><input type="checkbox" id="np_isolation" style="width:auto">Requires isolation precautions (infection control)</label>
+  <button class="btn" style="margin-top:14px" onclick="submitAddPatient()">Admit patient</button></div>`;
+}
+async function submitAddPatient(){
+  const name=$('#np_name').value.trim();
+  if(!name) return toast('Name is required');
+  await api('/patients',{method:'POST',body:JSON.stringify({name,age:$('#np_age').value,gender:$('#np_gender').value,condition:$('#np_condition').value,isolationPrecaution:$('#np_isolation').checked})});
+  toast('Patient admitted — doctor & bed auto-assigned');
+  $('#addPatientPanel').innerHTML='';
+  render();
+}
+async function doDischarge(id){
+  if(!confirm('Discharge this patient? Their room will automatically enter sanitation.')) return;
+  await api('/patients/'+id+'/discharge',{method:'PATCH'});
+  toast('Patient discharged — sanitation cycle started automatically');
+  render();
+}
+function openVitals(id){
+  $('#vitalsPanel').innerHTML=`<div class="glass card fade" style="margin-top:16px"><h3>Update vitals — ${id}</h3>
+  <div class="grid g4" style="margin-top:12px"><input id="v_hr" placeholder="HR" type="number"><input id="v_spo2" placeholder="SpO2" type="number"><input id="v_bp" placeholder="BP e.g 118/78"><input id="v_rr" placeholder="RR" type="number"></div>
+  <button class="btn" style="margin-top:14px" onclick="saveVitals('${id}')">Save & recompute risk</button></div>`;
+  $('#vitalsPanel').scrollIntoView({behavior:'smooth'});
+}
+async function saveVitals(id){
+  const body={};
+  const hr=$('#v_hr').value,spo2=$('#v_spo2').value,bp=$('#v_bp').value,rr=$('#v_rr').value;
+  if(hr)body.hr=Number(hr);if(spo2)body.spo2=Number(spo2);if(bp)body.bp=bp;if(rr)body.rr=Number(rr);
+  try{await api('/patients/'+id+'/vitals',{method:'PATCH',body:JSON.stringify(body)});toast('Vitals updated — risk recomputed automatically');render()}
+  catch(e){toast(e.message)}
+}
+async function genDiet(){
+  const id=$('#dt_patient').value; if(!id) return toast('Choose a patient');
+  toast('Drafting diet plan…');
+  try{await api('/diets/generate/'+id,{method:'POST'});toast('Draft ready — review and approve it below');render()}catch(e){toast(e.message)}
+}
+async function saveDiet(id){
+  try{await api('/diets/'+id,{method:'PATCH',body:JSON.stringify({plan:$('#dt_plan_'+id).value,restrictions:$('#dt_avoid_'+id).value})});toast('Edits saved');render()}catch(e){toast(e.message)}
+}
+async function approveDiet(id){
+  try{
+    await api('/diets/'+id,{method:'PATCH',body:JSON.stringify({plan:$('#dt_plan_'+id).value,restrictions:$('#dt_avoid_'+id).value})});
+    await api('/diets/'+id+'/approve',{method:'POST'});toast('Diet plan approved and published');render()
+  }catch(e){toast(e.message)}
+}
+async function rejectDiet(id){try{await api('/diets/'+id+'/reject',{method:'POST'});toast('Draft rejected');render()}catch(e){toast(e.message)}}
+async function anchorNow(){
+  toast('Anchoring on the blockchain… this can take up to a minute');
+  try{await api('/chain/anchor',{method:'POST'});toast('Anchored on the blockchain');render()}catch(e){toast(e.message)}
+}
+async function openAreaClean(id){
+  const areas=await api('/sanitation/areas'); const a=areas.find(x=>x.id===id); if(!a)return;
+  $('#areaPanel').innerHTML=`<div class="glass card fade" style="margin-top:14px"><h3>${esc(a.name)} — cleaning checklist</h3>${a.checklist.map((c,i)=>`<label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 0"><input type="checkbox" style="width:auto" id="ac_${i}">${esc(c)}</label>`).join('')}<button class="btn" style="margin-top:10px" onclick="submitAreaClean('${esc(a.id)}',${a.checklist.length})">Log cleaning</button></div>`;
+  $('#areaPanel').scrollIntoView({behavior:'smooth'});
+}
+async function submitAreaClean(id,n){
+  const checks=[...Array(n).keys()].map(i=>$('#ac_'+i).checked);
+  try{await api('/sanitation/areas/'+id+'/clean',{method:'POST',body:JSON.stringify({checks})});toast('Cleaning logged');render()}catch(e){toast(e.message)}
+}
+async function setAreaInterval(id,cur){
+  const h=prompt('Clean this area every how many hours? (0.05 to 48)',cur); if(h===null)return;
+  try{await api('/sanitation/areas/'+id+'/interval',{method:'PATCH',body:JSON.stringify({hours:Number(h)})});toast('Interval updated');render()}catch(e){toast(e.message)}
+}
+async function requestAreaClean(name){
+  const note=prompt('What needs cleaning at '+name+'?'); if(note===null)return;
+  try{await api('/sanitation/tasks',{method:'POST',body:JSON.stringify({target:name,note,priority:'URGENT'})});toast('Cleaning requested');render()}catch(e){toast(e.message)}
+}
+async function createCleanTask(){
+  const a=$('#cl_assign');
+  const body={target:$('#cl_target').value,note:$('#cl_note').value,priority:$('#cl_pr').value,assignedToId:a?a.value:''};
+  try{await api('/sanitation/tasks',{method:'POST',body:JSON.stringify(body)});toast('Task created');render()}catch(e){toast(e.message)}
+}
+async function ctAct(id,act){try{await api('/sanitation/tasks/'+id+'/'+act,{method:'PATCH'});render()}catch(e){toast(e.message)}}
+async function ctDone(id){
+  const note=prompt('Any note? (optional)'); if(note===null)return;
+  try{await api('/sanitation/tasks/'+id+'/complete',{method:'PATCH',body:JSON.stringify({note})});toast('Task completed');render()}catch(e){toast(e.message)}
+}
+async function ctReassign(id){
+  const staffId=$('#ra_'+id).value; if(!staffId)return toast('Choose a staff member');
+  try{await api('/sanitation/tasks/'+id+'/reassign',{method:'PATCH',body:JSON.stringify({staffId})});toast('Task assigned');render()}catch(e){toast(e.message)}
+}
+async function ctCancel(id){
+  const reason=prompt('Reason for cancelling this task?'); if(reason===null)return;
+  try{await api('/sanitation/tasks/'+id+'/cancel',{method:'PATCH',body:JSON.stringify({reason})});toast('Task cancelled');render()}catch(e){toast(e.message)}
+}
+async function adminAssign(roomId,isReassign){
+  const staffId=$('#as_'+roomId).value; if(!staffId)return toast('Choose a staff member first');
+  let reason='';
+  if(isReassign){reason=prompt('Reason for reassigning this room? (logged)');if(reason===null)return;}
+  try{await api('/rooms/'+roomId+'/assign',{method:'POST',body:JSON.stringify({staffId,reason})});toast('Room assigned');render()}catch(e){toast(e.message)}
+}
+async function adminForceRelease(roomId){
+  const reason=prompt('Force-release '+roomId+' without finishing the checklist?\nThis is an exception and is logged. Reason:'); if(reason===null)return;
+  try{await api('/rooms/'+roomId+'/force-release',{method:'POST',body:JSON.stringify({reason})});toast('Room released (override logged)');render()}catch(e){toast(e.message)}
+}
+async function giveMed(rxId,drug,status){
+  let note='';
+  if(status!=='GIVEN'){note=prompt(status==='HELD'?'Reason for holding this dose?':'Reason the dose was missed?');if(note===null)return;}
+  try{await api('/nursing/meds',{method:'POST',body:JSON.stringify({rxId,drug:decodeURIComponent(drug),status,note})});toast('Dose logged: '+status);render()}catch(e){toast(e.message)}
+}
+async function ringBell(reason){
+  const m=$('#call_msg');
+  try{await api('/nursing/calls',{method:'POST',body:JSON.stringify({reason,message:m?m.value:''})});toast('A nurse has been notified');render()}catch(e){toast(e.message)}
+}
+async function callAct(id,status){
+  try{await api('/nursing/calls/'+id,{method:'PATCH',body:JSON.stringify({status})});render()}catch(e){toast(e.message)}
+}
+async function bookAmb(){
+  const body={patientName:$('#am_patient').value,pickup:$('#am_pick').value,destination:$('#am_dest').value,priority:$('#am_pr').value,notes:$('#am_notes').value};
+  try{const t=await api('/ops/ambulance/trips',{method:'POST',body:JSON.stringify(body)});toast(t.ambulanceId?t.ambulanceId+' dispatched':'All ambulances busy — trip queued');render()}catch(e){toast(e.message)}
+}
+async function ambAdvance(id){
+  try{await api('/ops/ambulance/trips/'+id+'/advance',{method:'PATCH'});render()}catch(e){toast(e.message)}
+}
+async function ambCancel(id){
+  const reason=prompt('Reason for cancelling this trip?'); if(reason===null)return;
+  try{await api('/ops/ambulance/trips/'+id+'/cancel',{method:'PATCH',body:JSON.stringify({reason})});toast('Trip cancelled');render()}catch(e){toast(e.message)}
+}
+async function ambMaint(id){
+  try{await api('/ops/ambulance/fleet/'+id+'/maintenance',{method:'PATCH'});render()}catch(e){toast(e.message)}
+}
+async function reqTransport(){
+  const body={patientName:$('#tr_pat').value,from:$('#tr_from').value,to:$('#tr_to').value,mode:$('#tr_mode').value,priority:$('#tr_pr').value};
+  try{await api('/ops/transports',{method:'POST',body:JSON.stringify(body)});toast('Transport requested');render()}catch(e){toast(e.message)}
+}
+async function trAct(id,act){
+  try{await api('/ops/transports/'+id+'/'+act,{method:'PATCH'});render()}catch(e){toast(e.message)}
+}
+async function eqMove(id,status){
+  let location;
+  if(status==='IN_USE'){location=prompt('Where will it be used? (e.g. ICU-02)');if(location===null)return;}
+  try{await api('/ops/equipment/'+id,{method:'PATCH',body:JSON.stringify({status,location})});render()}catch(e){toast(e.message)}
+}
+async function genReport(){
+  const id=$('#gr_patient').value; if(!id) return toast('Choose a patient');
+  toast('Drafting report…');
+  try{await api('/reports/generate/'+id,{method:'POST'});toast('Draft ready — review and approve it below');render()}
+  catch(e){toast(e.message)}
+}
+async function saveReport(id){
+  try{await api('/reports/'+id,{method:'PATCH',body:JSON.stringify({diagnosis:$('#dr_dx_'+id).value,summary:$('#dr_sum_'+id).value,doctorNotes:$('#dr_notes_'+id).value})});toast('Edits saved');render()}
+  catch(e){toast(e.message)}
+}
+async function approveReport(id){
+  try{
+    await api('/reports/'+id,{method:'PATCH',body:JSON.stringify({diagnosis:$('#dr_dx_'+id).value,summary:$('#dr_sum_'+id).value,doctorNotes:$('#dr_notes_'+id).value})});
+    await api('/reports/'+id+'/approve',{method:'POST'});toast('Report approved and published to the patient');render()
+  }catch(e){toast(e.message)}
+}
+async function rejectReport(id){
+  try{await api('/reports/'+id+'/reject',{method:'POST'});toast('Draft rejected');render()}
+  catch(e){toast(e.message)}
+}
+async function issueRx(){
+  const patientId=$('#rx_patient').value; if(!patientId) return toast('Choose a patient');
+  const items=[0,1,2].map(i=>({drug:$('#rx_drug'+i).value,dose:$('#rx_dose'+i).value,frequency:$('#rx_freq'+i).value,duration:$('#rx_dur'+i).value})).filter(i=>i.drug.trim());
+  try{await api('/prescriptions',{method:'POST',body:JSON.stringify({patientId,items,note:$('#rx_note').value})});toast('Prescription issued');render()}
+  catch(e){toast(e.message)}
+}
+async function completeRx(id){
+  try{await api('/prescriptions/'+id+'/complete',{method:'PATCH'});toast('Prescription course closed');render()}
+  catch(e){toast(e.message)}
+}
+function printReport(id){
+  document.querySelectorAll('.printable').forEach(e=>e.classList.remove('printable'));
+  const el=document.getElementById('rpt_'+id); if(!el) return;
+  el.classList.add('printable'); window.print(); setTimeout(()=>el.classList.remove('printable'),500);
+}
+async function advanceRoom(id){
+  try{await api('/rooms/'+id+'/advance',{method:'PATCH'});toast('Room advanced');render()}
+  catch(e){toast(e.message)}
+}
+async function claimRoom(id){
+  try{await api('/rooms/'+id+'/claim',{method:'POST'});toast('Room claimed — checklist ready');render()}
+  catch(e){toast(e.message)}
+}
+async function toggleChecklist(roomId,taskId,done){
+  try{await api('/rooms/'+roomId+'/checklist/'+taskId,{method:'PATCH',body:JSON.stringify({done})});render()}
+  catch(e){toast(e.message)}
+}
+async function flagDeepClean(id){
+  try{await api('/rooms/'+id+'/flag-deep-clean',{method:'PATCH'});toast('Room flagged for a deep clean');render()}
+  catch(e){toast(e.message)}
+}
+async function toggleIsolation(id,current){
+  try{await api('/patients/'+id+'/isolation',{method:'PATCH',body:JSON.stringify({isolationPrecaution:!current})});toast(!current?'Isolation precautions flagged':'Isolation precautions cleared');render()}
+  catch(e){toast(e.message)}
+}
+async function addCareTask(){
+  const patientId=$('#ct_patient').value, task=$('#ct_task').value.trim(), priority=$('#ct_priority').value;
+  if(!patientId||!task) return toast('Patient and task are required');
+  try{await api('/tasks',{method:'POST',body:JSON.stringify({patientId,task,priority})});toast('Task added');render()}
+  catch(e){toast(e.message)}
+}
+async function completeCareTask(id){
+  try{await api('/tasks/'+id+'/complete',{method:'PATCH'});render()}
+  catch(e){toast(e.message)}
+}
+async function addHandoffNote(){
+  const ward=$('#hn_ward').value.trim(), note=$('#hn_note').value.trim();
+  if(!note) return toast('Note text is required');
+  try{await api('/tasks/handoff/notes',{method:'POST',body:JSON.stringify({ward,note})});toast('Note added');render()}
+  catch(e){toast(e.message)}
+}
+async function reportMaintenance(){
+  const ward=$('#mt_ward').value.trim(), roomId=$('#mt_room').value.trim(), priority=$('#mt_priority').value, issue=$('#mt_issue').value.trim();
+  if(!issue) return toast('Issue description is required');
+  try{await api('/maintenance',{method:'POST',body:JSON.stringify({ward,roomId,priority,issue})});toast('Issue reported');render()}
+  catch(e){toast(e.message)}
+}
+async function resolveMaintenance(id,status){
+  try{await api('/maintenance/'+id,{method:'PATCH',body:JSON.stringify({status})});toast('Status updated: '+status);render()}
+  catch(e){toast(e.message)}
+}
+
+function toggleAddInventory(){
+  const el=$('#addInvPanel');
+  if(el.innerHTML){el.innerHTML='';return}
+  el.innerHTML=`<div class="glass card fade" style="margin-bottom:14px"><h3>Add inventory item</h3>
+  <div class="grid g4" style="margin-top:12px"><input id="iv_name" placeholder="Item name"><input id="iv_stock" type="number" placeholder="Stock"><input id="iv_daily" type="number" placeholder="Daily use"><input id="iv_lead" type="number" placeholder="Lead time (days)"></div>
+  <div class="field" style="margin-top:12px;max-width:220px"><label>Criticality</label><select id="iv_crit"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option></select></div>
+  <button class="btn" style="margin-top:8px" onclick="submitAddInventory()">Add item</button></div>`;
+}
+async function submitAddInventory(){
+  const name=$('#iv_name').value.trim();
+  if(!name) return toast('Item name is required');
+  await api('/inventory',{method:'POST',body:JSON.stringify({name,stock:$('#iv_stock').value,dailyUsage:$('#iv_daily').value,leadTimeDays:$('#iv_lead').value,criticality:$('#iv_crit').value})});
+  toast('Inventory item added');$('#addInvPanel').innerHTML='';render();
+}
+async function removeInventoryItem(id,name){
+  if(!confirm('Remove "'+name+'" from inventory?')) return;
+  await api('/inventory/'+id,{method:'DELETE'});
+  toast('Inventory item removed');render();
+}
+
+async function addBeds(){
+  const ward=$('#bed_ward').value.trim(), count=$('#bed_count').value;
+  if(!ward) return toast('Ward name is required');
+  await api('/beds',{method:'POST',body:JSON.stringify({ward,count})});
+  toast('Beds added');render();
+}
+async function removeBed(id){
+  if(!confirm('Remove bed '+id+'?')) return;
+  try{await api('/beds/'+id,{method:'DELETE'});toast('Bed removed');render()}
+  catch(e){toast(e.message)}
+}
+
+async function bookAppointment(){
+  const doctorId=$('#ap_doctor').value, reason=$('#ap_reason').value.trim(), date=$('#ap_date').value, time=$('#ap_time').value;
+  if(!doctorId||!date||!time) return toast('Doctor, date and time are required');
+  try{await api('/appointments',{method:'POST',body:JSON.stringify({doctorId,date,time,reason})});toast('Appointment requested');render()}
+  catch(e){toast(e.message)}
+}
+async function cancelAppointment(id){
+  await api('/appointments/'+id,{method:'PATCH',body:JSON.stringify({status:'CANCELLED'})});
+  toast('Appointment cancelled');render();
+}
+async function respondAppt(id,status){
+  await api('/appointments/'+id,{method:'PATCH',body:JSON.stringify({status})});
+  toast('Appointment '+status.toLowerCase());render();
+}
+
+async function bookORSlot(){
+  const patientId=$('#ors_patient').value, orRoom=$('#ors_room').value, date=$('#ors_date').value, time=$('#ors_time').value, procedure=$('#ors_proc').value.trim(), duration=$('#ors_dur').value.trim();
+  if(!patientId||!date||!time) return toast('Patient, date and time are required');
+  try{await api('/or-schedule',{method:'POST',body:JSON.stringify({patientId,orRoom,date,time,procedure,duration})});toast('OR time scheduled');render()}
+  catch(e){toast(e.message)}
+}
+async function cancelORSlot(id){
+  await api('/or-schedule/'+id,{method:'DELETE'});
+  toast('OR slot removed');render();
+}
+async function runSim(name){
+  const r=await api('/simulation',{method:'POST',body:JSON.stringify({scenario:name})});
+  const f=(a,b,c)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span>${a}</span><b class="mono">${b}%</b></div>`;
+  $('#simout').innerHTML=`<div class="glass card fade"><span class="pill p-cr">EVENT · ${name}</span>
+  <div class="grid g3" style="margin-top:16px"><div><div class="mono" style="font-size:11px;color:var(--mut)">BEFORE</div>${Object.entries(r.before).map(([k,v])=>f(k,v)).join('')}</div>
+  <div style="display:grid;place-items:center;font-size:34px;color:var(--ac)">→</div>
+  <div><div class="mono" style="font-size:11px;color:var(--cr)">AFTER</div>${Object.entries(r.after).map(([k,v])=>f(k,v)).join('')}</div></div></div>`;
+  toast('Simulation applied to live hospital state');
+}
+async function requestDoctorChat(){
+  try{await api('/requests',{method:'POST',body:JSON.stringify({reason:"Would like to discuss today's care plan"})});toast('Request sent to your doctor')}
+  catch(e){toast(e.message)}
+}
+let CHATLOADED=false;
+async function sendChat(){
+  const i=$('#cin');const t=i.value.trim();if(!t)return;i.value='';
+  const box=$('#chatbox');
+  box.insertAdjacentHTML('beforeend',`<div class="msg me">${t}</div>`);box.scrollTop=box.scrollHeight;
+  box.insertAdjacentHTML('beforeend',`<div class="msg bot" id="ty"><div class="typing"><i></i><i></i><i></i></div></div>`);box.scrollTop=box.scrollHeight;
+  try{
+    const r=await api('/chat',{method:'POST',body:JSON.stringify({message:t})});
+    document.querySelector('#ty')?.remove();
+    box.insertAdjacentHTML('beforeend',`<div class="msg bot">${r.reply}${!r.usedAI?`<div style="margin-top:8px;font-size:10px;opacity:.6">offline assistant mode</div>`:''}</div>`);
+    box.scrollTop=box.scrollHeight;
+  }catch(e){document.querySelector('#ty')?.remove();box.insertAdjacentHTML('beforeend',`<div class="msg bot">Sorry, something went wrong: ${e.message}</div>`)}
+}
+
+// boot
+renderAuth();
+if(TOKEN&&ME) enterApp();
+</script></body></html>
