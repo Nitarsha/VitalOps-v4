@@ -1,0 +1,30 @@
+{
+  "name": "vitalops-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VitalOps \u2014 Hospital Command Center backend (Express + JSON database + real AI chat)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "deploy-contract": "node scripts/deploy.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.4.0",
+    "pg": "^8.11.3",
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4",
+    "solc": "^0.8.26"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
